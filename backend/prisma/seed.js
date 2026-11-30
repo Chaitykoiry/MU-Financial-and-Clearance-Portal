@@ -515,15 +515,170 @@ async function main() {
     });
   }
 
-  console.log('✓ Seeded Demo Students (Chaity Koiry & Clara Oswald) with Tuition Waivers & Invoices.');
+  // 10. Seed Additional Diverse Demo Students (SWE, BBA, EEE, English, Law, Economics)
+  const additionalDemoStudents = [
+    {
+      studentIdNumber: '232-118-055',
+      fullName: 'Tanvir Ahmed',
+      email: 'tanvir.swe@metrouni.edu.bd',
+      phone: '01712445566',
+      deptCode: 'SWE',
+      progCode: 'BSC_SWE',
+      batchNumber: 58,
+      intake: 'Summer 2023',
+      currentSemester: 4,
+      cgpa: 3.72,
+      guardianName: 'Faruk Ahmed',
+      guardianPhone: '01711223344',
+      address: 'Shahjalal Upashahar, Sylhet',
+      waiverPercentage: 25.0,
+      scholarshipCategory: 'CHAIRMAN'
+    },
+    {
+      studentIdNumber: '233-112-019',
+      fullName: 'Sadia Jahan Chowdhury',
+      email: 'sadia.bba@metrouni.edu.bd',
+      phone: '01819556677',
+      deptCode: 'BBA',
+      progCode: 'BBA',
+      batchNumber: 59,
+      intake: 'Autumn 2023',
+      currentSemester: 2,
+      cgpa: 3.58,
+      guardianName: 'Nasir Chowdhury',
+      guardianPhone: '01811334455',
+      address: 'Kumarpara, Sylhet',
+      waiverPercentage: 15.0,
+      scholarshipCategory: 'FEMALE'
+    },
+    {
+      studentIdNumber: '223-116-088',
+      fullName: 'Mahdi Al-Razi',
+      email: 'mahdi.eee@metrouni.edu.bd',
+      phone: '01912667788',
+      deptCode: 'EEE',
+      progCode: 'BSC_EEE',
+      batchNumber: 55,
+      intake: 'Autumn 2022',
+      currentSemester: 7,
+      cgpa: 3.64,
+      guardianName: 'Abdul Razi',
+      guardianPhone: '01911445566',
+      address: 'Tilagarh, Sylhet',
+      waiverPercentage: 50.0,
+      scholarshipCategory: 'NEED_BASED'
+    },
+    {
+      studentIdNumber: '231-120-007',
+      fullName: 'Nusrat Jahan Mim',
+      email: 'nusrat.eng@metrouni.edu.bd',
+      phone: '01713778899',
+      deptCode: 'ENG',
+      progCode: 'BA_ENG',
+      batchNumber: 56,
+      intake: 'Spring 2022',
+      currentSemester: 8,
+      cgpa: 3.85,
+      guardianName: 'Azizul Haque',
+      guardianPhone: '01711556677',
+      address: 'Zindabazar, Sylhet',
+      waiverPercentage: 10.0,
+      scholarshipCategory: 'MERIT'
+    },
+    {
+      studentIdNumber: '241-114-033',
+      fullName: 'Rashedul Karim',
+      email: 'rashed.law@metrouni.edu.bd',
+      phone: '01614889900',
+      deptCode: 'LAW',
+      progCode: 'LLB',
+      batchNumber: 60,
+      intake: 'Spring 2026',
+      currentSemester: 1,
+      cgpa: 0.00,
+      guardianName: 'Motiur Rahman',
+      guardianPhone: '01611667788',
+      address: 'Mirabazar, Sylhet',
+      waiverPercentage: 0.0,
+      scholarshipCategory: null
+    },
+    {
+      studentIdNumber: '232-125-012',
+      fullName: 'Farhana Akhter Rima',
+      email: 'farhana.eco@metrouni.edu.bd',
+      phone: '01515990011',
+      deptCode: 'ECO',
+      progCode: 'BSS_ECO',
+      batchNumber: 58,
+      intake: 'Summer 2023',
+      currentSemester: 3,
+      cgpa: 3.91,
+      guardianName: 'Bir Muktijoddha Rafiqul Islam',
+      guardianPhone: '01511778899',
+      address: 'Bateshwar, Sylhet',
+      waiverPercentage: 100.0,
+      scholarshipCategory: 'SPECIAL_ADMIN'
+    }
+  ];
+
+  for (const s of additionalDemoStudents) {
+    const u = await prisma.user.upsert({
+      where: { email: s.email },
+      update: { fullName: s.fullName, matricOrStaffId: s.studentIdNumber, phoneNumber: s.phone },
+      create: {
+        email: s.email,
+        passwordHash: studentPass,
+        fullName: s.fullName,
+        matricOrStaffId: s.studentIdNumber,
+        role: 'STUDENT',
+        departmentId: departments[s.deptCode]?.id,
+        phoneNumber: s.phone
+      }
+    });
+
+    await prisma.studentProfile.upsert({
+      where: { userId: u.id },
+      update: {
+        studentIdNumber: s.studentIdNumber,
+        programmeId: programmes[s.progCode]?.id,
+        batchNumber: s.batchNumber,
+        currentSemester: s.currentSemester,
+        cgpa: s.cgpa,
+        tuitionWaiverPercentage: s.waiverPercentage,
+        scholarshipCategory: s.scholarshipCategory
+      },
+      create: {
+        userId: u.id,
+        studentIdNumber: s.studentIdNumber,
+        programmeId: programmes[s.progCode]?.id,
+        batchNumber: s.batchNumber,
+        intake: s.intake,
+        currentSemester: s.currentSemester,
+        cgpa: s.cgpa,
+        guardianName: s.guardianName,
+        guardianPhone: s.guardianPhone,
+        address: s.address,
+        tuitionWaiverPercentage: s.waiverPercentage,
+        scholarshipCategory: s.scholarshipCategory
+      }
+    });
+  }
+
+  console.log('✓ Seeded Demo Students (8 Distinct Roster Profiles Across All University Departments).');
   console.log('================================================================');
   console.log('Metropolitan University Portal Credentials:');
   console.log('Super Admin:          admin@metrouni.edu.bd      / admin123');
   console.log('Accounts Officer:     accounts@metrouni.edu.bd   / officer123');
   console.log('Library Officer:      library@metrouni.edu.bd    / officer123');
   console.log('Head of CSE:          head.cse@metrouni.edu.bd   / officer123');
-  console.log('Student (Cleared):    231-115-115 (chaity@metrouni.edu.bd) / Direct Student ID Login');
-  console.log('Student (20% Waiver): 231-115-042 (clara@metrouni.edu.bd)  / Direct Student ID Login');
+  console.log('Student (Cleared):    231-115-115 (Chaity Koiry - CSE Batch 56)');
+  console.log('Student (20% Waiver): 231-115-042 (Clara Oswald - CSE Batch 57)');
+  console.log('Student (SWE Queue):  232-118-055 (Tanvir Ahmed - SWE Batch 58)');
+  console.log('Student (BBA Fine):   233-112-019 (Sadia Jahan - BBA Batch 59)');
+  console.log('Student (EEE Lib):    223-116-088 (Mahdi Al-Razi - EEE Batch 55)');
+  console.log('Student (ENG QR):     231-120-007 (Nusrat Jahan - ENG Batch 56)');
+  console.log('Student (LAW Fresh):  241-114-033 (Rashedul Karim - LAW Batch 60)');
+  console.log('Student (100% Wvr):   232-125-012 (Farhana Akhter - ECO Batch 58)');
   console.log('================================================================');
 }
 

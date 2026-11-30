@@ -30,6 +30,9 @@ export default function StudentManagement() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [filterWaiver, setFilterWaiver] = useState('ALL'); // 'ALL' | 'WITH_WAIVER' | 'NO_WAIVER'
+  const [filterDept, setFilterDept] = useState('ALL');
+  const [filterBatch, setFilterBatch] = useState('ALL');
+  const [filterPreset, setFilterPreset] = useState('ALL');
   const [departments, setDepartments] = useState([]);
   const [feeStructures, setFeeStructures] = useState([]);
 
@@ -218,19 +221,39 @@ export default function StudentManagement() {
     }
   };
 
-  // Filter students
+  // Filter students with multi-query support
   const filteredStudents = students.filter((s) => {
     const q = search.toLowerCase();
     const matchQuery =
       s.studentIdNumber.toLowerCase().includes(q) ||
       (s.user?.fullName && s.user.fullName.toLowerCase().includes(q)) ||
       (s.user?.email && s.user.email.toLowerCase().includes(q)) ||
-      (s.programme?.name && s.programme.name.toLowerCase().includes(q));
+      (s.programme?.title && s.programme.title.toLowerCase().includes(q)) ||
+      (s.programme?.code && s.programme.code.toLowerCase().includes(q)) ||
+      (s.programme?.department?.code && s.programme.department.code.toLowerCase().includes(q));
 
     if (!matchQuery) return false;
 
-    if (filterWaiver === 'WITH_WAIVER') return Number(s.tuitionWaiverPercentage) > 0;
-    if (filterWaiver === 'NO_WAIVER') return Number(s.tuitionWaiverPercentage) === 0;
+    if (filterWaiver === 'WITH_WAIVER' && Number(s.tuitionWaiverPercentage) === 0) return false;
+    if (filterWaiver === 'NO_WAIVER' && Number(s.tuitionWaiverPercentage) > 0) return false;
+
+    if (filterDept !== 'ALL') {
+      const deptCode = s.programme?.department?.code || '';
+      if (deptCode.toUpperCase() !== filterDept.toUpperCase()) return false;
+    }
+
+    if (filterBatch !== 'ALL') {
+      if (String(s.batchNumber) !== filterBatch) return false;
+    }
+
+    if (filterPreset === 'CLEARED_CONVOCATION') return s.studentIdNumber === '231-115-115';
+    if (filterPreset === 'PENDING_SLIP') return s.studentIdNumber === '232-118-055';
+    if (filterPreset === 'OVERDUE_FINES') return s.studentIdNumber === '233-112-019';
+    if (filterPreset === 'LIBRARY_HOLDS') return s.studentIdNumber === '223-116-088';
+    if (filterPreset === 'BANGLA_QR') return s.studentIdNumber === '231-120-007';
+    if (filterPreset === 'FRESH_INTAKE') return s.studentIdNumber === '241-114-033';
+    if (filterPreset === 'FULL_WAIVER') return Number(s.tuitionWaiverPercentage) === 100;
+
     return true;
   });
 
@@ -300,30 +323,110 @@ export default function StudentManagement() {
         </div>
       </div>
 
-      {/* Filter and Search Bar */}
-      <div className="flex flex-col sm:flex-row gap-3 items-center justify-between bg-white p-4 rounded-2xl border border-slate-200 text-xs">
-        <div className="relative w-full sm:w-80">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-          <input
-            type="text"
-            placeholder="Search by Student ID, Name or Email..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500 text-slate-800"
-          />
+      {/* Quick Preset Query Pills */}
+      <div className="bg-white p-4 rounded-3xl border border-slate-200 shadow-xs space-y-3">
+        <div className="flex items-center justify-between text-xs">
+          <span className="font-extrabold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+            <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+            Quick Demo Student Queries & Scenarios
+          </span>
+          <span className="text-[11px] text-slate-400 font-medium">Click any preset to filter immediately</span>
         </div>
 
-        <div className="flex items-center gap-2 w-full sm:w-auto">
-          <span className="text-slate-500 font-semibold">Waiver Filter:</span>
-          <select
-            value={filterWaiver}
-            onChange={(e) => setFilterWaiver(e.target.value)}
-            className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-medium text-slate-700"
-          >
-            <option value="ALL">All Students ({students.length})</option>
-            <option value="WITH_WAIVER">Has Tuition Waiver (&gt; 0%)</option>
-            <option value="NO_WAIVER">Standard Tuition (0% Waiver)</option>
-          </select>
+        <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
+          {[
+            { id: 'ALL', label: `All Roster (${students.length})`, color: 'bg-slate-100 text-slate-700 hover:bg-slate-200' },
+            { id: 'CLEARED_CONVOCATION', label: '🎯 Graduating Cleared (Chaity)', color: 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100' },
+            { id: 'PENDING_SLIP', label: '💰 Pending Bank Slip (Tanvir)', color: 'bg-purple-50 text-purple-800 border border-purple-200 hover:bg-purple-100' },
+            { id: 'OVERDUE_FINES', label: '⚠️ Overdue Late Fine (Sadia)', color: 'bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100' },
+            { id: 'LIBRARY_HOLDS', label: '📚 Library Flagged Hold (Mahdi)', color: 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100' },
+            { id: 'BANGLA_QR', label: '⚡ Bangla QR Settled (Nusrat)', color: 'bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100' },
+            { id: 'FRESH_INTAKE', label: '🌱 Fresh Intake (Rashed)', color: 'bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100' },
+            { id: 'FULL_WAIVER', label: '⭐ 100% Full Waiver (Farhana)', color: 'bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100' }
+          ].map((pill) => (
+            <button
+              key={pill.id}
+              type="button"
+              onClick={() => {
+                setFilterPreset(pill.id);
+                if (pill.id === 'ALL') {
+                  setFilterDept('ALL');
+                  setFilterBatch('ALL');
+                  setFilterWaiver('ALL');
+                  setSearch('');
+                }
+              }}
+              className={`px-3 py-1.5 rounded-xl transition text-xs font-bold ${
+                filterPreset === pill.id
+                  ? 'bg-blue-600 text-white shadow-xs'
+                  : pill.color
+              }`}
+            >
+              {pill.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Filter and Search Bar */}
+        <div className="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div className="relative">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+            <input
+              type="text"
+              placeholder="Search by ID, Name or Email..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500 text-slate-800 font-medium"
+            />
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <span className="text-slate-500 font-semibold shrink-0">Dept:</span>
+            <select
+              value={filterDept}
+              onChange={(e) => setFilterDept(e.target.value)}
+              className="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl font-medium text-slate-700"
+            >
+              <option value="ALL">All Departments</option>
+              <option value="CSE">CSE (Computer Science)</option>
+              <option value="SWE">SWE (Software Engg)</option>
+              <option value="EEE">EEE (Electrical)</option>
+              <option value="BBA">BBA (Business Admin)</option>
+              <option value="LAW">LAW (Law & Justice)</option>
+              <option value="ENG">ENG (English)</option>
+              <option value="ECO">ECO (Economics)</option>
+            </select>
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <span className="text-slate-500 font-semibold shrink-0">Batch:</span>
+            <select
+              value={filterBatch}
+              onChange={(e) => setFilterBatch(e.target.value)}
+              className="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl font-medium text-slate-700"
+            >
+              <option value="ALL">All Batches</option>
+              <option value="55">Batch 55 (7th/8th Sem)</option>
+              <option value="56">Batch 56 (8th Sem)</option>
+              <option value="57">Batch 57 (6th Sem)</option>
+              <option value="58">Batch 58 (3rd/4th Sem)</option>
+              <option value="59">Batch 59 (2nd Sem)</option>
+              <option value="60">Batch 60 (1st Sem)</option>
+            </select>
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <span className="text-slate-500 font-semibold shrink-0">Waiver:</span>
+            <select
+              value={filterWaiver}
+              onChange={(e) => setFilterWaiver(e.target.value)}
+              className="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl font-medium text-slate-700"
+            >
+              <option value="ALL">All Waivers</option>
+              <option value="WITH_WAIVER">Has Waiver (&gt; 0%)</option>
+              <option value="NO_WAIVER">Standard (0% Waiver)</option>
+            </select>
+          </div>
         </div>
       </div>
 
@@ -365,7 +468,7 @@ export default function StudentManagement() {
                     </td>
 
                     <td className="py-3.5 px-4">
-                      <div className="font-bold text-slate-800">{s.programme?.name || s.programme?.code}</div>
+                      <div className="font-bold text-slate-800">{s.programme?.title || s.programme?.name || s.programme?.code}</div>
                       <div className="text-[10px] text-slate-500 font-medium">{s.programme?.department?.name}</div>
                     </td>
 

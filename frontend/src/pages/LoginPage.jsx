@@ -57,19 +57,23 @@ export default function LoginPage() {
 
         {/* Demo Fast Logins Section */}
         <div className="p-5 border-b border-slate-100 bg-slate-50/80">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-slate-600 uppercase tracking-wider mb-2.5">
-            <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-            1-Click Demo Accounts (Metropolitan University Roster)
+          <div className="flex items-center justify-between text-xs font-bold text-slate-600 uppercase tracking-wider mb-2.5">
+            <span className="flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+              1-Click Demo Accounts (Metropolitan University Roster)
+            </span>
+            <span className="text-[10px] text-slate-400 font-normal lowercase">Select any role to test</span>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs max-h-56 overflow-y-auto pr-1">
             <button
               type="button"
               onClick={() => setDemoUser('231-115-115', '')}
-              className="p-2 bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 rounded-xl text-left font-medium text-slate-800 transition"
+              className="p-2 bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 rounded-xl text-left font-medium text-slate-800 transition"
             >
               🎓 <span className="font-bold">Chaity Koiry</span>
-              <div className="text-[10px] text-emerald-600 font-mono mt-0.5">ID: 231-115-115 (No PW)</div>
+              <div className="text-[10px] text-emerald-600 font-mono mt-0.5">ID: 231-115-115</div>
+              <div className="text-[9px] text-slate-400">10% • 8 Sem Cleared</div>
             </button>
 
             <button
@@ -78,16 +82,77 @@ export default function LoginPage() {
               className="p-2 bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 rounded-xl text-left font-medium text-slate-800 transition"
             >
               🎓 <span className="font-bold">Clara Oswald</span>
-              <div className="text-[10px] text-amber-600 font-mono mt-0.5">ID: 231-115-042 (No PW)</div>
+              <div className="text-[10px] text-blue-600 font-mono mt-0.5">ID: 231-115-042</div>
+              <div className="text-[9px] text-amber-600 font-semibold">20% VC • 4-Installment</div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setDemoUser('232-118-055', '')}
+              className="p-2 bg-white hover:bg-purple-50 border border-slate-200 hover:border-purple-300 rounded-xl text-left font-medium text-slate-800 transition"
+            >
+              🎓 <span className="font-bold">Tanvir Ahmed</span>
+              <div className="text-[10px] text-purple-600 font-mono mt-0.5">ID: 232-118-055</div>
+              <div className="text-[9px] text-amber-600 font-semibold">25% • Pending Slip</div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setDemoUser('233-112-019', '')}
+              className="p-2 bg-white hover:bg-pink-50 border border-slate-200 hover:border-pink-300 rounded-xl text-left font-medium text-slate-800 transition"
+            >
+              🎓 <span className="font-bold">Sadia Jahan</span>
+              <div className="text-[10px] text-pink-600 font-mono mt-0.5">ID: 233-112-019</div>
+              <div className="text-[9px] text-rose-600 font-semibold">15% • Late Fine Due</div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setDemoUser('223-116-088', '')}
+              className="p-2 bg-white hover:bg-amber-50 border border-slate-200 hover:border-amber-300 rounded-xl text-left font-medium text-slate-800 transition"
+            >
+              🎓 <span className="font-bold">Mahdi Al-Razi</span>
+              <div className="text-[10px] text-amber-600 font-mono mt-0.5">ID: 223-116-088</div>
+              <div className="text-[9px] text-amber-700 font-semibold">50% Aid • Lib Hold</div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setDemoUser('231-120-007', '')}
+              className="p-2 bg-white hover:bg-teal-50 border border-slate-200 hover:border-teal-300 rounded-xl text-left font-medium text-slate-800 transition"
+            >
+              🎓 <span className="font-bold">Nusrat Jahan</span>
+              <div className="text-[10px] text-teal-600 font-mono mt-0.5">ID: 231-120-007</div>
+              <div className="text-[9px] text-emerald-600 font-semibold">10% • Bangla QR</div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setDemoUser('241-114-033', '')}
+              className="p-2 bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 rounded-xl text-left font-medium text-slate-800 transition"
+            >
+              🎓 <span className="font-bold">Rashedul Karim</span>
+              <div className="text-[10px] text-indigo-600 font-mono mt-0.5">ID: 241-114-033</div>
+              <div className="text-[9px] text-slate-500">0% • Fresh Intake</div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setDemoUser('232-125-012', '')}
+              className="p-2 bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 rounded-xl text-left font-medium text-slate-800 transition"
+            >
+              🎓 <span className="font-bold">Farhana Akhter</span>
+              <div className="text-[10px] text-emerald-600 font-mono mt-0.5">ID: 232-125-012</div>
+              <div className="text-[9px] text-emerald-600 font-semibold">100% Full Waiver</div>
             </button>
 
             <button
               type="button"
               onClick={() => setDemoUser('accounts@metrouni.edu.bd', 'officer123')}
-              className="p-2 bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 rounded-xl text-left font-medium text-slate-800 transition"
+              className="p-2 bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 rounded-xl text-left font-medium text-slate-800 transition"
             >
-              💰 <span className="font-bold">Accounts Section</span>
-              <div className="text-[10px] text-slate-500 mt-0.5">NRBC Bank Queue</div>
+              💰 <span className="font-bold">Accounts Officer</span>
+              <div className="text-[10px] text-emerald-600 mt-0.5">NRBC Bank Queue</div>
             </button>
 
             <button
@@ -96,16 +161,16 @@ export default function LoginPage() {
               className="p-2 bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 rounded-xl text-left font-medium text-slate-800 transition"
             >
               📚 <span className="font-bold">Central Library</span>
-              <div className="text-[10px] text-slate-500 mt-0.5">Prof. M. H. Rahman Lib</div>
+              <div className="text-[10px] text-blue-600 mt-0.5">Prof. M. H. Rahman</div>
             </button>
 
             <button
               type="button"
               onClick={() => setDemoUser('head.cse@metrouni.edu.bd', 'officer123')}
-              className="p-2 bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 rounded-xl text-left font-medium text-slate-800 transition"
+              className="p-2 bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 rounded-xl text-left font-medium text-slate-800 transition"
             >
               🏛️ <span className="font-bold">Head of Dept</span>
-              <div className="text-[10px] text-slate-500 mt-0.5">Head of CSE Sign-off</div>
+              <div className="text-[10px] text-indigo-600 mt-0.5">Head of CSE Sign-off</div>
             </button>
 
             <button

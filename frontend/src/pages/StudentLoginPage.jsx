@@ -74,30 +74,117 @@ export default function StudentLoginPage() {
 
         {/* 1-Click Fast Student Demo Accounts */}
         <div className="p-4 bg-slate-950/60 border-b border-white/10">
-          <div className="flex items-center gap-1.5 text-[11px] font-bold text-amber-400 uppercase tracking-wider mb-2">
-            <Sparkles className="w-3.5 h-3.5" />
-            1-Click Instant Student Login (Demo Roster)
+          <div className="flex items-center justify-between text-[11px] font-bold text-amber-400 uppercase tracking-wider mb-2">
+            <span className="flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5" />
+              1-Click Demo Students (8 Distinct Scenarios)
+            </span>
+            <span className="text-[10px] text-slate-400 lowercase font-normal">Click any student to log in directly</span>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 text-xs">
+          <div className="grid grid-cols-2 gap-2 text-xs max-h-56 overflow-y-auto pr-1">
             <button
               type="button"
               onClick={() => handleQuickDemoLogin('231-115-115')}
-              className="p-2.5 bg-slate-900/80 hover:bg-blue-900/40 border border-slate-700 hover:border-blue-400 rounded-xl text-left transition"
+              className="p-2 bg-slate-900/90 hover:bg-blue-900/50 border border-slate-700 hover:border-emerald-400 rounded-xl text-left transition"
             >
-              <div className="font-bold text-white">Chaity Koiry</div>
+              <div className="font-bold text-white flex items-center justify-between">
+                <span className="truncate">Chaity Koiry</span>
+                <span className="text-[9px] text-emerald-400 bg-emerald-500/10 px-1 py-0.2 rounded">CSE</span>
+              </div>
               <div className="text-[10px] text-emerald-400 font-mono mt-0.5">ID: 231-115-115</div>
-              <div className="text-[9px] text-slate-400">All Fees Paid • Cleared</div>
+              <div className="text-[9px] text-slate-400 truncate">10% Waiver • All 8 Sem Cleared</div>
             </button>
 
             <button
               type="button"
               onClick={() => handleQuickDemoLogin('231-115-042')}
-              className="p-2.5 bg-slate-900/80 hover:bg-blue-900/40 border border-slate-700 hover:border-blue-400 rounded-xl text-left transition"
+              className="p-2 bg-slate-900/90 hover:bg-blue-900/50 border border-slate-700 hover:border-blue-400 rounded-xl text-left transition"
             >
-              <div className="font-bold text-white">Clara Oswald</div>
-              <div className="text-[10px] text-amber-400 font-mono mt-0.5">ID: 231-115-042</div>
-              <div className="text-[9px] text-amber-300 font-semibold">20% Waiver • Pending Due</div>
+              <div className="font-bold text-white flex items-center justify-between">
+                <span className="truncate">Clara Oswald</span>
+                <span className="text-[9px] text-blue-400 bg-blue-500/10 px-1 py-0.2 rounded">CSE</span>
+              </div>
+              <div className="text-[10px] text-blue-300 font-mono mt-0.5">ID: 231-115-042</div>
+              <div className="text-[9px] text-amber-300 font-semibold truncate">20% VC Waiver • 4-Installment</div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleQuickDemoLogin('232-118-055')}
+              className="p-2 bg-slate-900/90 hover:bg-blue-900/50 border border-slate-700 hover:border-purple-400 rounded-xl text-left transition"
+            >
+              <div className="font-bold text-white flex items-center justify-between">
+                <span className="truncate">Tanvir Ahmed</span>
+                <span className="text-[9px] text-purple-400 bg-purple-500/10 px-1 py-0.2 rounded">SWE</span>
+              </div>
+              <div className="text-[10px] text-purple-300 font-mono mt-0.5">ID: 232-118-055</div>
+              <div className="text-[9px] text-amber-400 truncate">25% Waiver • Pending Slip Queue</div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleQuickDemoLogin('233-112-019')}
+              className="p-2 bg-slate-900/90 hover:bg-blue-900/50 border border-slate-700 hover:border-pink-400 rounded-xl text-left transition"
+            >
+              <div className="font-bold text-white flex items-center justify-between">
+                <span className="truncate">Sadia Jahan</span>
+                <span className="text-[9px] text-pink-400 bg-pink-500/10 px-1 py-0.2 rounded">BBA</span>
+              </div>
+              <div className="text-[10px] text-pink-300 font-mono mt-0.5">ID: 233-112-019</div>
+              <div className="text-[9px] text-rose-400 truncate">15% Waiver • 8 Days Late Fine</div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleQuickDemoLogin('223-116-088')}
+              className="p-2 bg-slate-900/90 hover:bg-blue-900/50 border border-slate-700 hover:border-amber-400 rounded-xl text-left transition"
+            >
+              <div className="font-bold text-white flex items-center justify-between">
+                <span className="truncate">Mahdi Al-Razi</span>
+                <span className="text-[9px] text-amber-400 bg-amber-500/10 px-1 py-0.2 rounded">EEE</span>
+              </div>
+              <div className="text-[10px] text-amber-300 font-mono mt-0.5">ID: 223-116-088</div>
+              <div className="text-[9px] text-amber-300 truncate">50% Need Aid • Library Book Hold</div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleQuickDemoLogin('231-120-007')}
+              className="p-2 bg-slate-900/90 hover:bg-blue-900/50 border border-slate-700 hover:border-teal-400 rounded-xl text-left transition"
+            >
+              <div className="font-bold text-white flex items-center justify-between">
+                <span className="truncate">Nusrat Jahan</span>
+                <span className="text-[9px] text-teal-400 bg-teal-500/10 px-1 py-0.2 rounded">ENG</span>
+              </div>
+              <div className="text-[10px] text-teal-300 font-mono mt-0.5">ID: 231-120-007</div>
+              <div className="text-[9px] text-emerald-400 truncate">10% Waiver • Bangla QR Cleared</div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleQuickDemoLogin('241-114-033')}
+              className="p-2 bg-slate-900/90 hover:bg-blue-900/50 border border-slate-700 hover:border-indigo-400 rounded-xl text-left transition"
+            >
+              <div className="font-bold text-white flex items-center justify-between">
+                <span className="truncate">Rashedul Karim</span>
+                <span className="text-[9px] text-indigo-400 bg-indigo-500/10 px-1 py-0.2 rounded">LAW</span>
+              </div>
+              <div className="text-[10px] text-indigo-300 font-mono mt-0.5">ID: 241-114-033</div>
+              <div className="text-[9px] text-slate-300 truncate">0% Waiver • Fresh Intake (Batch 60)</div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleQuickDemoLogin('232-125-012')}
+              className="p-2 bg-slate-900/90 hover:bg-blue-900/50 border border-slate-700 hover:border-emerald-400 rounded-xl text-left transition"
+            >
+              <div className="font-bold text-white flex items-center justify-between">
+                <span className="truncate">Farhana Akhter</span>
+                <span className="text-[9px] text-emerald-400 bg-emerald-500/10 px-1 py-0.2 rounded">ECO</span>
+              </div>
+              <div className="text-[10px] text-emerald-300 font-mono mt-0.5">ID: 232-125-012</div>
+              <div className="text-[9px] text-emerald-400 truncate">100% Full Waiver • Freedom Fighter</div>
             </button>
           </div>
         </div>
