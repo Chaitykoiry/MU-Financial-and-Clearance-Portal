@@ -15,7 +15,7 @@ import {
   ExternalLink,
   Users
 } from 'lucide-react';
-import campusImg from '../assets/mu-campus-1.jpg';
+import campusImg from '../assets/mu-campus-hero.jpg';
 import logoImg from '../assets/mu-logo-white.png';
 
 export default function LandingPage() {
@@ -145,6 +145,55 @@ export default function LandingPage() {
                   Enter Administration Portal
                   <ArrowRight className="w-4 h-4 text-amber-400 group-hover:translate-x-1 transition-transform" />
                 </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Permanent Campus Showcase Banner */}
+      <div className="relative bg-slate-900/60 border-t border-slate-800/80 py-12 px-4">
+        <div className="max-w-6xl mx-auto space-y-6">
+          <div className="text-center space-y-2">
+            <span className="text-[11px] font-extrabold uppercase tracking-widest text-amber-400 bg-amber-400/10 border border-amber-400/20 px-3 py-1 rounded-full inline-block">
+              Permanent Campus • Bateshwar, Sylhet
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-black text-white">
+              Metropolitan University Campus Landscape
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-300 max-w-2xl mx-auto">
+              A serene 8-acre lush green permanent campus situated at Bateshwar, Sylhet, equipped with modern academic buildings, research laboratories, and state-of-the-art student facilities.
+            </p>
+          </div>
+
+          <div className="relative rounded-3xl overflow-hidden border border-white/10 shadow-2xl group max-w-5xl mx-auto">
+            <img
+              src={campusImg}
+              alt="Metropolitan University Bateshwar Campus View"
+              className="w-full h-72 sm:h-96 md:h-[460px] object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-transparent flex items-end p-6 sm:p-8">
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end w-full gap-4">
+                <div>
+                  <span className="text-xs font-bold text-amber-300 uppercase tracking-wider block">
+                    Permanent Campus Architecture
+                  </span>
+                  <h3 className="text-lg sm:text-xl font-extrabold text-white mt-1">
+                    Metropolitan University, Bateshwar, Sylhet-3103
+                  </h3>
+                  <p className="text-xs text-slate-300 mt-0.5">
+                    Surrounded by natural hills and scenic greenery in Bateshwar, Sylhet, Bangladesh.
+                  </p>
+                </div>
+                <a
+                  href="https://metrouni.edu.bd"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/20 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition flex items-center gap-1.5 shrink-0"
+                >
+                  <span>Explore Campus</span>
+                  <ExternalLink className="w-3.5 h-3.5 text-amber-300" />
+                </a>
               </div>
             </div>
           </div>
