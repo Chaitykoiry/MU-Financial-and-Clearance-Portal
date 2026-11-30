@@ -55,11 +55,11 @@ export default function StudentDashboard() {
   });
   const [submittingSlip, setSubmittingSlip] = useState(false);
 
-  // SSLCommerz / bKash / Nagad Online Payment Gateway Modal State
+  // SSLCommerz / bKash / Nagad / Bangla QR Online Payment Gateway Modal State
   const [gatewayModal, setGatewayModal] = useState({
     isOpen: false,
     step: 'config', // 'config' | 'checkout' | 'success'
-    gateway: 'BKASH_MFS', // 'BKASH_MFS' | 'NAGAD_MFS' | 'ONLINE_GATEWAY'
+    gateway: 'BANGLA_QR', // 'BANGLA_QR' | 'BKASH_MFS' | 'NAGAD_MFS' | 'ONLINE_GATEWAY'
     amount: 6400,
     purpose: 'Spring Term 2026 — 2nd Tuition Installment',
     accountNumber: '01711-223344',
@@ -68,6 +68,9 @@ export default function StudentDashboard() {
     receiptData: null
   });
   const [processingGateway, setProcessingGateway] = useState(false);
+  const [bqrApp, setBqrApp] = useState('bKash');
+  const [isSimulatingScan, setIsSimulatingScan] = useState(false);
+  const [scanFeedback, setScanFeedback] = useState('');
 
   // Interactive Course Selection State
   const [selectedCourseMap, setSelectedCourseMap] = useState({}); // { [courseId]: 'REGULAR' | 'RETAKE' }
@@ -175,7 +178,8 @@ export default function StudentDashboard() {
       const res = await paymentApi.initiateGateway({
         amount: parseFloat(gatewayModal.amount),
         purpose: gatewayModal.purpose,
-        gateway: gatewayModal.gateway
+        gateway: gatewayModal.gateway,
+        gatewayProvider: gatewayModal.gateway
       });
 
       if (res.data.success) {
@@ -193,14 +197,18 @@ export default function StudentDashboard() {
   };
 
   const handleConfirmGatewayWebhook = async (e) => {
-    e.preventDefault();
+    if (e && e.preventDefault) e.preventDefault();
     if (!gatewayModal.sessionData) return;
     try {
       setProcessingGateway(true);
       const res = await paymentApi.verifyGatewayWebhook({
+        transactionReference: gatewayModal.sessionData.transactionReference,
         paymentId: gatewayModal.sessionData.paymentId,
         gatewayTxId: gatewayModal.sessionData.gatewayTxId,
-        otpCode: gatewayModal.otpCode
+        gatewayProvider: gatewayModal.gateway,
+        payerAccount: gatewayModal.accountNumber,
+        sandboxOtp: gatewayModal.otpCode,
+        appScanned: bqrApp
       });
 
       if (res.data.success) {
@@ -216,6 +224,42 @@ export default function StudentDashboard() {
     } finally {
       setProcessingGateway(false);
     }
+  };
+
+  const handleSimulateBanglaQrScan = async () => {
+    if (!gatewayModal.sessionData) return;
+    setIsSimulatingScan(true);
+    setScanFeedback(`1/3: Scanning Bangla QR via ${bqrApp}...`);
+    setTimeout(() => {
+      setScanFeedback(`2/3: Merchant Verified: Metropolitan University. Confirming PIN...`);
+    }, 600);
+    setTimeout(async () => {
+      try {
+        setScanFeedback(`3/3: Auto-verifying IPN Webhook...`);
+        const res = await paymentApi.verifyGatewayWebhook({
+          transactionReference: gatewayModal.sessionData.transactionReference,
+          paymentId: gatewayModal.sessionData.paymentId,
+          gatewayProvider: 'BANGLA_QR',
+          payerAccount: `01711-223344 (${bqrApp})`,
+          sandboxOtp: '123456',
+          appScanned: bqrApp
+        });
+
+        if (res.data.success) {
+          setGatewayModal((prev) => ({
+            ...prev,
+            step: 'success',
+            receiptData: res.data.payment
+          }));
+          loadAllStudentData();
+        }
+      } catch (err) {
+        alert(err.response?.data?.message || 'Bangla QR simulation failed.');
+      } finally {
+        setIsSimulatingScan(false);
+        setScanFeedback('');
+      }
+    }, 1300);
   };
 
   const toggleCourseSelection = (courseId) => {
@@ -324,14 +368,15 @@ export default function StudentDashboard() {
                 ...gatewayModal,
                 isOpen: true,
                 step: 'config',
+                gateway: 'BANGLA_QR',
                 amount: financialData?.summary?.monthlyTuition || 6400,
                 purpose: 'Spring Term 2026 — Tuition Installment Payment'
               })
             }
-            className="flex items-center gap-2 bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-500 hover:to-rose-500 text-white font-bold px-4 py-2.5 rounded-2xl shadow-md transition text-xs"
+            className="flex items-center gap-2 bg-gradient-to-r from-emerald-600 via-teal-600 to-pink-600 hover:opacity-95 text-white font-bold px-4 py-2.5 rounded-2xl shadow-md transition text-xs"
           >
-            <Zap className="w-4 h-4 text-amber-200" />
-            Pay Online (bKash / Nagad / SSLCommerz)
+            <QrCode className="w-4 h-4 text-amber-200" />
+            Pay Online (Bangla QR / bKash / Cards)
           </button>
 
           <button
@@ -1300,22 +1345,29 @@ export default function StudentDashboard() {
         </div>
       )}
 
-      {/* MODAL 2: SSLCommerz / bKash / Nagad Sandbox Payment Gateway */}
+      {/* MODAL 2: SSLCommerz / bKash / Nagad / Bangla QR Sandbox Payment Gateway */}
       {gatewayModal.isOpen && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-100">
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 overflow-y-auto">
+          <div className="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-100 my-4 max-h-[95vh] overflow-y-auto">
             {/* Gateway Header */}
-            <div className="bg-gradient-to-r from-[#0f2b5c] via-indigo-900 to-pink-700 p-5 text-white flex justify-between items-center">
+            <div className="bg-gradient-to-r from-[#006a4e] via-[#0f2b5c] to-pink-700 p-5 text-white flex justify-between items-center sticky top-0 z-10 shadow-sm">
               <div className="flex items-center gap-2.5">
-                <Zap className="w-5 h-5 text-amber-300" />
+                <div className="w-9 h-9 rounded-xl bg-white/10 backdrop-blur-xs flex items-center justify-center border border-white/20">
+                  <QrCode className="w-5 h-5 text-amber-300" />
+                </div>
                 <div>
-                  <h3 className="font-extrabold text-sm tracking-wide">SSLCommerz • MFS Instant Checkout</h3>
-                  <p className="text-[10px] text-blue-200">Metropolitan University Automated IPN Webhook Gateway</p>
+                  <h3 className="font-extrabold text-sm tracking-wide flex items-center gap-1.5">
+                    <span>Bangla QR & Online Checkout</span>
+                    <span className="text-[9px] bg-emerald-500/30 border border-emerald-300 text-emerald-100 px-1.5 py-0.2 rounded font-bold uppercase">
+                      Instant IPN
+                    </span>
+                  </h3>
+                  <p className="text-[10px] text-blue-100">Metropolitan University Bateshwar Campus Collection Portal</p>
                 </div>
               </div>
               <button
                 onClick={() => setGatewayModal({ ...gatewayModal, isOpen: false, step: 'config' })}
-                className="text-white/70 hover:text-white text-sm font-bold"
+                className="text-white/70 hover:text-white text-sm font-bold p-1 rounded-lg hover:bg-white/10 transition"
               >
                 ✕
               </button>
@@ -1325,26 +1377,68 @@ export default function StudentDashboard() {
               {gatewayModal.step === 'config' && (
                 <form onSubmit={handleStartGatewaySession} className="space-y-4">
                   <div>
-                    <label className="block font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                      Select Payment Channel
-                    </label>
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="flex justify-between items-center mb-1.5">
+                      <label className="block font-bold text-slate-700 uppercase tracking-wider">
+                        Select Payment Channel
+                      </label>
+                      <span className="text-[10px] text-emerald-700 font-bold">
+                        ★ Bangla QR Interoperable Recommended
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2.5">
                       {[
-                        { id: 'BKASH_MFS', label: 'bKash MFS', color: 'border-pink-500 bg-pink-50 text-pink-900' },
-                        { id: 'NAGAD_MFS', label: 'Nagad MFS', color: 'border-orange-500 bg-orange-50 text-orange-900' },
-                        { id: 'ONLINE_GATEWAY', label: 'SSLCommerz Card', color: 'border-blue-600 bg-blue-50 text-blue-900' }
+                        {
+                          id: 'BANGLA_QR',
+                          label: 'বাংলা QR (Bangla QR)',
+                          badge: 'জাতীয় কিউআর • All Apps',
+                          sublabel: 'bKash, Nagad, Rocket, Cellfin, NRBC',
+                          color: 'border-[#006a4e] bg-emerald-50/70 text-emerald-950 ring-2 ring-emerald-600/30 shadow-xs'
+                        },
+                        {
+                          id: 'BKASH_MFS',
+                          label: 'bKash MFS',
+                          badge: 'Direct MFS Checkout',
+                          sublabel: 'Instant bKash OTP Verification',
+                          color: 'border-pink-500 bg-pink-50/70 text-pink-900 ring-2 ring-pink-500/20'
+                        },
+                        {
+                          id: 'NAGAD_MFS',
+                          label: 'Nagad MFS',
+                          badge: 'Direct MFS Checkout',
+                          sublabel: 'Instant Nagad OTP Verification',
+                          color: 'border-orange-500 bg-orange-50/70 text-orange-900 ring-2 ring-orange-500/20'
+                        },
+                        {
+                          id: 'ONLINE_GATEWAY',
+                          label: 'SSLCommerz Card',
+                          badge: 'Debit / Credit / Net Banking',
+                          sublabel: 'VISA, Mastercard, Internet Banking',
+                          color: 'border-blue-600 bg-blue-50/70 text-blue-900 ring-2 ring-blue-500/20'
+                        }
                       ].map((ch) => (
                         <button
                           key={ch.id}
                           type="button"
                           onClick={() => setGatewayModal({ ...gatewayModal, gateway: ch.id })}
-                          className={`p-3 rounded-2xl border-2 font-bold text-center transition ${
+                          className={`p-3 rounded-2xl border-2 font-bold text-left transition flex flex-col justify-between min-h-[92px] ${
                             gatewayModal.gateway === ch.id
                               ? ch.color
                               : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100'
                           }`}
                         >
-                          {ch.label}
+                          <div className="flex items-center justify-between w-full">
+                            <span className="text-[9px] uppercase tracking-wider font-extrabold px-1.5 py-0.5 rounded-full bg-white/90 border border-slate-200">
+                              {ch.badge}
+                            </span>
+                            {ch.id === 'BANGLA_QR' && (
+                              <span className="w-2 h-2 rounded-full bg-[#f42a41] inline-block animate-pulse" />
+                            )}
+                          </div>
+                          <div>
+                            <div className="text-xs font-black mt-1 text-slate-900">{ch.label}</div>
+                            <div className="text-[10px] text-slate-500 font-medium mt-0.5">{ch.sublabel}</div>
+                          </div>
                         </button>
                       ))}
                     </div>
@@ -1364,7 +1458,7 @@ export default function StudentDashboard() {
                         else if (val.includes('Full Examination')) amt = financialData?.summary?.totalOutstanding || 6400;
                         setGatewayModal({ ...gatewayModal, purpose: val, amount: amt });
                       }}
-                      className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-medium"
+                      className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-medium text-slate-800"
                     >
                       <option value="Spring Term 2026 — Tuition Installment Payment">Spring Term 2026 — Tuition Installment Payment</option>
                       <option value="Spring 2026 — Semester Registration Fee">Spring 2026 — Semester Registration Fee (Tk. 15,000)</option>
@@ -1389,71 +1483,224 @@ export default function StudentDashboard() {
                   <button
                     type="submit"
                     disabled={processingGateway}
-                    className="w-full py-3 bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-500 hover:to-rose-500 text-white font-bold rounded-xl shadow-lg transition"
+                    className={`w-full py-3 text-white font-bold rounded-xl shadow-lg transition flex items-center justify-center gap-2 ${
+                      gatewayModal.gateway === 'BANGLA_QR'
+                        ? 'bg-gradient-to-r from-[#006a4e] to-teal-800 hover:from-teal-800 hover:to-[#006a4e]'
+                        : 'bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-500 hover:to-rose-500'
+                    }`}
                   >
-                    {processingGateway ? 'Creating Gateway Session...' : `Proceed to ${gatewayModal.gateway.replace('_', ' ')} Checkout →`}
+                    {processingGateway ? (
+                      'Creating Gateway Session...'
+                    ) : gatewayModal.gateway === 'BANGLA_QR' ? (
+                      <>
+                        <QrCode className="w-4 h-4 text-amber-300" />
+                        <span>Generate Demo Bangla QR Code →</span>
+                      </>
+                    ) : (
+                      `Proceed to ${gatewayModal.gateway.replace('_', ' ')} Checkout →`
+                    )}
                   </button>
                 </form>
               )}
 
               {gatewayModal.step === 'checkout' && gatewayModal.sessionData && (
-                <form onSubmit={handleConfirmGatewayWebhook} className="space-y-4">
-                  <div className="p-3.5 bg-slate-900 text-white rounded-2xl flex justify-between items-center">
-                    <div>
-                      <span className="text-[10px] text-slate-400 uppercase block">Merchant: {gatewayModal.sessionData.merchantName}</span>
-                      <span className="font-mono text-xs text-amber-300">{gatewayModal.sessionData.gatewayTxId}</span>
+                <div>
+                  {gatewayModal.gateway === 'BANGLA_QR' ? (
+                    <div className="space-y-4">
+                      {/* Authentic Bangla QR Stand / Terminal Card */}
+                      <div className="bg-gradient-to-b from-emerald-50 via-white to-slate-50 border-2 border-emerald-600/50 rounded-3xl p-5 text-center shadow-md relative overflow-hidden">
+                        {/* Bangladesh Bank National Standard Header Badge */}
+                        <div className="inline-flex items-center gap-1.5 bg-[#006a4e] text-white px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider shadow-xs mb-1.5">
+                          <span className="w-2 h-2 rounded-full bg-[#f42a41] inline-block animate-ping" />
+                          <span>বাংলা কিউআর • BANGLA QR INTEROPERABLE</span>
+                        </div>
+                        <p className="text-[10px] text-emerald-800 font-semibold mb-1">
+                          বাংলাদেশ ব্যাংক অনুমোদিত সার্বজনীন ডিজিটাল লেনদেন মাধ্যম
+                        </p>
+
+                        <h4 className="text-sm font-black text-slate-900 uppercase tracking-tight">
+                          Metropolitan University • Bateshwar Campus
+                        </h4>
+                        <p className="text-[10px] text-slate-500 font-medium">
+                          NRBC Bank PLC Collection A/C: <span className="font-mono font-bold text-slate-800">015954000000001</span>
+                        </p>
+
+                        {/* QR Code Graphic Box */}
+                        <div className="my-3 flex justify-center">
+                          <div className="p-3 bg-white border-2 border-emerald-500 rounded-2xl shadow-sm relative group">
+                            {gatewayModal.sessionData.banglaQrDataUrl ? (
+                              <img
+                                src={gatewayModal.sessionData.banglaQrDataUrl}
+                                alt="Bangla QR Code"
+                                className="w-52 h-52 object-contain rounded-lg"
+                              />
+                            ) : (
+                              <div className="w-52 h-52 bg-slate-100 flex flex-col items-center justify-center rounded-lg border border-dashed border-slate-300">
+                                <QrCode className="w-24 h-24 text-emerald-700 mb-1" />
+                                <span className="text-xs font-bold text-slate-600">BANGLA QR</span>
+                              </div>
+                            )}
+
+                            {/* Floating Bangla QR Center Brand Stamp */}
+                            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                              <div className="bg-white border-2 border-emerald-600 px-2 py-0.5 rounded-md shadow-md flex items-center gap-1">
+                                <span className="w-2 h-2 rounded-full bg-[#f42a41]" />
+                                <span className="text-[10px] font-black text-[#006a4e] tracking-tight">বাংলা QR</span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Amount & Purpose Badge */}
+                        <div className="bg-[#0f2b5c] text-white p-3 rounded-2xl flex justify-between items-center text-xs shadow-xs">
+                          <div className="text-left">
+                            <span className="text-[9px] text-blue-200 block uppercase font-bold tracking-wider">
+                              Payable Amount
+                            </span>
+                            <span className="font-mono text-lg font-black text-amber-300">
+                              Tk. {Number(gatewayModal.sessionData.amountBdt || gatewayModal.amount).toLocaleString()}
+                            </span>
+                          </div>
+                          <div className="text-right">
+                            <span className="text-[9px] text-blue-200 block uppercase font-bold tracking-wider">
+                              Tx Reference
+                            </span>
+                            <span className="font-mono text-xs font-bold text-white">
+                              {gatewayModal.sessionData.transactionReference}
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Student Info */}
+                        <div className="mt-2 text-[10px] text-slate-600 flex justify-between px-1">
+                          <span>Student: <strong className="text-slate-800">{user?.fullName}</strong></span>
+                          <span className="font-mono font-bold text-blue-700">{user?.matricOrStaffId}</span>
+                        </div>
+                      </div>
+
+                      {/* Select Mobile App to Scan */}
+                      <div className="space-y-1.5">
+                        <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider">
+                          Scan with ANY of these Apps (Select App to Simulate):
+                        </label>
+                        <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+                          {[
+                            { name: 'bKash', color: 'bg-pink-50 border-pink-300 text-pink-900' },
+                            { name: 'Nagad', color: 'bg-orange-50 border-orange-300 text-orange-900' },
+                            { name: 'Rocket', color: 'bg-purple-50 border-purple-300 text-purple-900' },
+                            { name: 'Cellfin', color: 'bg-emerald-50 border-emerald-300 text-emerald-900' },
+                            { name: 'NRBC Planet', color: 'bg-blue-50 border-blue-300 text-blue-900' },
+                            { name: 'Citytouch', color: 'bg-rose-50 border-rose-300 text-rose-900' }
+                          ].map((app) => (
+                            <button
+                              key={app.name}
+                              type="button"
+                              onClick={() => setBqrApp(app.name)}
+                              className={`px-2 py-1.5 rounded-xl border text-[11px] font-bold transition text-center ${
+                                bqrApp === app.name
+                                  ? `${app.color} ring-2 ring-emerald-500 font-extrabold shadow-xs`
+                                  : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                              }`}
+                            >
+                              {app.name}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* 1-Click Demo Simulation Button */}
+                      <div className="space-y-2">
+                        <button
+                          type="button"
+                          onClick={handleSimulateBanglaQrScan}
+                          disabled={isSimulatingScan || processingGateway}
+                          className="w-full py-3 bg-gradient-to-r from-emerald-600 via-teal-700 to-emerald-800 hover:opacity-95 text-white font-extrabold rounded-2xl shadow-lg transition flex items-center justify-center gap-2 text-xs"
+                        >
+                          {isSimulatingScan ? (
+                            <>
+                              <RefreshCw className="w-4 h-4 animate-spin text-amber-300" />
+                              <span>{scanFeedback || `Simulating ${bqrApp} Scan & Pay...`}</span>
+                            </>
+                          ) : (
+                            <>
+                              <Smartphone className="w-4 h-4 text-amber-300" />
+                              <span>⚡ 1-Click Demo: Simulate Instant {bqrApp} Scan & Pay</span>
+                            </>
+                          )}
+                        </button>
+
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setGatewayModal({ ...gatewayModal, step: 'config' })}
+                            className="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition text-xs"
+                          >
+                            ← Back to Channel Selection
+                          </button>
+                        </div>
+                      </div>
                     </div>
-                    <div className="text-right">
-                      <span className="text-[10px] text-slate-400 block">Total BDT</span>
-                      <span className="font-mono text-base font-extrabold text-emerald-400">
-                        Tk. {Number(gatewayModal.sessionData.amount).toLocaleString()}
-                      </span>
-                    </div>
-                  </div>
+                  ) : (
+                    /* Existing Direct MFS / Card Form */
+                    <form onSubmit={handleConfirmGatewayWebhook} className="space-y-4">
+                      <div className="p-3.5 bg-slate-900 text-white rounded-2xl flex justify-between items-center">
+                        <div>
+                          <span className="text-[10px] text-slate-400 uppercase block">Merchant: {gatewayModal.sessionData.merchantName}</span>
+                          <span className="font-mono text-xs text-amber-300">{gatewayModal.sessionData.gatewayTxId || gatewayModal.sessionData.transactionReference}</span>
+                        </div>
+                        <div className="text-right">
+                          <span className="text-[10px] text-slate-400 block">Total BDT</span>
+                          <span className="font-mono text-base font-extrabold text-emerald-400">
+                            Tk. {Number(gatewayModal.sessionData.amountBdt || gatewayModal.sessionData.amount || gatewayModal.amount).toLocaleString()}
+                          </span>
+                        </div>
+                      </div>
 
-                  <div>
-                    <label className="block font-bold text-slate-700 uppercase tracking-wider mb-1">
-                      {gatewayModal.gateway === 'ONLINE_GATEWAY' ? 'Sandbox Card Number' : 'Mobile Wallet Account Number'}
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={gatewayModal.accountNumber}
-                      onChange={(e) => setGatewayModal({ ...gatewayModal, accountNumber: e.target.value })}
-                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono font-bold"
-                    />
-                  </div>
+                      <div>
+                        <label className="block font-bold text-slate-700 uppercase tracking-wider mb-1">
+                          {gatewayModal.gateway === 'ONLINE_GATEWAY' ? 'Sandbox Card Number' : 'Mobile Wallet Account Number'}
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={gatewayModal.accountNumber}
+                          onChange={(e) => setGatewayModal({ ...gatewayModal, accountNumber: e.target.value })}
+                          className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono font-bold"
+                        />
+                      </div>
 
-                  <div>
-                    <label className="block font-bold text-slate-700 uppercase tracking-wider mb-1">
-                      Sandbox OTP Verification Code (Use <span className="font-mono text-pink-600">123456</span>)
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={gatewayModal.otpCode}
-                      onChange={(e) => setGatewayModal({ ...gatewayModal, otpCode: e.target.value })}
-                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono font-bold tracking-widest text-center text-base"
-                    />
-                  </div>
+                      <div>
+                        <label className="block font-bold text-slate-700 uppercase tracking-wider mb-1">
+                          Sandbox OTP Verification Code (Use <span className="font-mono text-pink-600">123456</span>)
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={gatewayModal.otpCode}
+                          onChange={(e) => setGatewayModal({ ...gatewayModal, otpCode: e.target.value })}
+                          className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono font-bold tracking-widest text-center text-base"
+                        />
+                      </div>
 
-                  <div className="flex gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setGatewayModal({ ...gatewayModal, step: 'config' })}
-                      className="w-1/3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition"
-                    >
-                      Back
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={processingGateway}
-                      className="w-2/3 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md transition"
-                    >
-                      {processingGateway ? 'Verifying IPN Webhook...' : 'Confirm & Auto-Verify Payment'}
-                    </button>
-                  </div>
-                </form>
+                      <div className="flex gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setGatewayModal({ ...gatewayModal, step: 'config' })}
+                          className="w-1/3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition"
+                        >
+                          Back
+                        </button>
+                        <button
+                          type="submit"
+                          disabled={processingGateway}
+                          className="w-2/3 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md transition"
+                        >
+                          {processingGateway ? 'Verifying IPN Webhook...' : 'Confirm & Auto-Verify Payment'}
+                        </button>
+                      </div>
+                    </form>
+                  )}
+                </div>
               )}
 
               {gatewayModal.step === 'success' && (
@@ -1462,19 +1709,31 @@ export default function StudentDashboard() {
                     <CheckCircle className="w-8 h-8" />
                   </div>
                   <div>
-                    <h4 className="text-base font-extrabold text-slate-900">Instant IPN Reconciliation Complete!</h4>
+                    <h4 className="text-base font-extrabold text-slate-900">
+                      {gatewayModal.gateway === 'BANGLA_QR'
+                        ? 'Bangla QR Instant Settlement Complete!'
+                        : 'Instant IPN Reconciliation Complete!'}
+                    </h4>
                     <p className="text-xs text-slate-500 mt-1">
                       Your payment has been automatically verified and posted to the double-entry student ledger.
                     </p>
                   </div>
                   <div className="p-3 bg-slate-50 border border-slate-200 rounded-2xl text-left font-mono text-[11px] space-y-1">
                     <div className="flex justify-between">
+                      <span className="text-slate-500">Payment Channel:</span>
+                      <span className="font-bold text-emerald-800">
+                        {gatewayModal.gateway === 'BANGLA_QR'
+                          ? `বাংলা কিউআর • BANGLA QR (${bqrApp})`
+                          : gatewayModal.gateway.replace('_', ' ')}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
                       <span className="text-slate-500">Transaction Ref:</span>
                       <span className="font-bold text-slate-900">{gatewayModal.receiptData?.transactionReference}</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-500">Amount Verified:</span>
-                      <span className="font-bold text-emerald-700">Tk. {Number(gatewayModal.receiptData?.amount).toLocaleString()}</span>
+                      <span className="font-bold text-emerald-700">Tk. {Number(gatewayModal.receiptData?.amountBdt || gatewayModal.receiptData?.amount || gatewayModal.amount).toLocaleString()}</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-500">Status:</span>

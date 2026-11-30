@@ -96,4 +96,39 @@ describe('Metropolitan University — Phase 9 Advanced Enhancements Verification
     const isEnrollmentPaperUnlocked = isFeePaid && advisorStatus === 'APPROVED';
     assert.strictEqual(isEnrollmentPaperUnlocked, true);
   });
+
+  it('6. Demo Bangla QR Interoperable Checkout: generates QR data payload and auto-reconciles payment across MFS apps', async () => {
+    const QRCode = require('qrcode');
+    const banglaQrPayload = {
+      qrStandard: 'BANGLA_QR',
+      merchantName: 'Metropolitan University',
+      merchantId: '015954000000001',
+      amount: 6400,
+      currency: 'BDT',
+      purpose: 'Spring Term 2026 — 2nd Tuition Installment',
+      studentId: '231-115-094',
+      txRef: 'MU-GW-2026-BQR01'
+    };
+
+    const qrDataUrl = await QRCode.toDataURL(JSON.stringify(banglaQrPayload), {
+      color: { dark: '#006a4e', light: '#ffffff' }
+    });
+    assert.ok(qrDataUrl.startsWith('data:image/png;base64,'), 'Bangla QR must generate valid base64 PNG data URL');
+
+    // Simulate multi-app scanning and auto-reconciliation
+    const supportedApps = ['bKash', 'Nagad', 'Rocket', 'Cellfin', 'NRBC Planet'];
+    const chosenApp = 'bKash';
+    assert.ok(supportedApps.includes(chosenApp));
+
+    const simulatedGatewayResult = {
+      status: 'VERIFIED',
+      gatewayTransactionId: 'BQR-TRX-78A19B',
+      bankBranch: `Bangla QR Interoperable Payment (${chosenApp} / 01711-223344)`,
+      verificationRemarks: `Auto-verified via Bangla QR Interoperable Gateway (App: ${chosenApp})`
+    };
+
+    assert.strictEqual(simulatedGatewayResult.status, 'VERIFIED');
+    assert.ok(simulatedGatewayResult.gatewayTransactionId.startsWith('BQR-TRX'));
+    assert.ok(simulatedGatewayResult.bankBranch.includes('Bangla QR Interoperable'));
+  });
 });

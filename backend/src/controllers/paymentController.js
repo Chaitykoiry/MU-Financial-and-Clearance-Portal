@@ -3,6 +3,7 @@ const { recordAuditLog } = require('../middleware/audit');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const QRCode = require('qrcode');
 
 /**
  * Generates an SVG NRBC Bank deposit slip data URL when a demo slip is submitted without an image file,
@@ -307,10 +308,10 @@ const processPayment = async (req, res) => {
 const initiateGatewaySession = async (req, res) => {
   try {
     const userId = req.user.id;
+    const gatewayProvider = req.body.gatewayProvider || req.body.gateway || 'BANGLA_QR';
     const {
       amount,
       purpose = 'Spring Term 2026 Tuition Installment',
-      gatewayProvider = 'BKASH_MFS', // 'BKASH_MFS' | 'NAGAD_MFS' | 'ONLINE_GATEWAY'
       payerAccount = '01700000000',
       invoiceId,
       installmentId
@@ -332,9 +333,44 @@ const initiateGatewaySession = async (req, res) => {
     const txRef = `MU-GW-${new Date().getFullYear()}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
     const sessionKey = `SSL-SESS-${crypto.randomBytes(8).toString('hex').toUpperCase()}`;
 
+    // For database enum compatibility, BANGLA_QR maps to ONLINE_GATEWAY in paymentMethod
     const validMethod = ['BKASH_MFS', 'NAGAD_MFS', 'ONLINE_GATEWAY'].includes(gatewayProvider)
       ? gatewayProvider
       : 'ONLINE_GATEWAY';
+
+    // Generate Bangladesh Bank Bangla QR Data URL if requested or available
+    let banglaQrDataUrl = null;
+    let banglaQrPayload = null;
+    try {
+      banglaQrPayload = {
+        qrStandard: 'BANGLA_QR',
+        version: '1.0',
+        merchantName: 'Metropolitan University',
+        merchantId: '015954000000001',
+        bank: 'NRBC Bank PLC (Bateshwar Branch)',
+        terminalId: 'MU-BATESHWAR-BQR01',
+        currency: 'BDT',
+        amount: parseFloat(amount),
+        purpose,
+        studentId: studentProfile.studentIdNumber,
+        studentName: studentProfile.user?.fullName,
+        txRef,
+        supportedMFS: ['bKash', 'Nagad', 'Rocket', 'Cellfin', 'NRBC Planet', 'Citytouch', 'Upay'],
+        validUntil: new Date(Date.now() + 15 * 60 * 1000).toISOString()
+      };
+
+      banglaQrDataUrl = await QRCode.toDataURL(JSON.stringify(banglaQrPayload), {
+        errorCorrectionLevel: 'M',
+        margin: 2,
+        color: {
+          dark: '#006a4e', // Bangladesh National Emerald Green
+          light: '#ffffff'
+        },
+        width: 320
+      });
+    } catch (qrErr) {
+      console.warn('Failed to generate Bangla QR data URL:', qrErr);
+    }
 
     const initiatedPayment = await prisma.paymentTransaction.create({
       data: {
@@ -348,8 +384,9 @@ const initiateGatewaySession = async (req, res) => {
         status: 'INITIATED',
         gatewayResponse: JSON.stringify({
           sessionKey,
-          gatewayProvider: validMethod,
+          gatewayProvider,
           payerAccount,
+          banglaQrPayload,
           initiatedAt: new Date().toISOString()
         })
       }
@@ -364,11 +401,13 @@ const initiateGatewaySession = async (req, res) => {
         paymentId: initiatedPayment.id,
         amountBdt: initiatedPayment.amountBdt,
         purpose: initiatedPayment.purpose,
-        gatewayProvider: validMethod,
+        gatewayProvider,
         merchantName: 'Metropolitan University, Sylhet (Bateshwar Campus)',
         merchantId: 'MU-SYLHET-SSLCOMMERZ-SANDBOX',
         studentName: studentProfile.user?.fullName,
-        studentIdNumber: studentProfile.studentIdNumber
+        studentIdNumber: studentProfile.studentIdNumber,
+        banglaQrDataUrl,
+        banglaQrPayload
       }
     });
   } catch (error) {
@@ -378,28 +417,39 @@ const initiateGatewaySession = async (req, res) => {
 };
 
 /**
- * Processes SSLCommerz / bKash / Nagad Instant Payment Notification (IPN) Webhook
+ * Processes SSLCommerz / bKash / Nagad / Bangla QR Instant Payment Notification (IPN) Webhook
  * Auto-verifies the payment in the double-entry ledger without manual intervention.
  */
 const verifyGatewayWebhook = async (req, res) => {
   try {
     const {
       transactionReference,
+      paymentId,
+      gatewayTxId,
       gatewayProvider = 'BKASH_MFS',
       payerAccount = '01711-XXXXXX',
-      sandboxOtp = '123456'
+      sandboxOtp = '123456',
+      appScanned = 'bKash (Bangla QR)'
     } = req.body;
 
-    if (!transactionReference) {
-      return res.status(400).json({ success: false, message: 'Transaction reference is required.' });
+    const ref = transactionReference || gatewayTxId;
+    let payment = null;
+    if (ref) {
+      payment = await prisma.paymentTransaction.findUnique({
+        where: { transactionReference: ref },
+        include: {
+          student: { include: { user: true } }
+        }
+      });
     }
-
-    const payment = await prisma.paymentTransaction.findUnique({
-      where: { transactionReference },
-      include: {
-        student: { include: { user: true } }
-      }
-    });
+    if (!payment && paymentId) {
+      payment = await prisma.paymentTransaction.findUnique({
+        where: { id: paymentId },
+        include: {
+          student: { include: { user: true } }
+        }
+      });
+    }
 
     if (!payment) {
       return res.status(404).json({ success: false, message: 'Gateway payment session not found.' });
@@ -414,15 +464,17 @@ const verifyGatewayWebhook = async (req, res) => {
     }
 
     const prefix =
-      gatewayProvider === 'BKASH_MFS'
+      gatewayProvider === 'BANGLA_QR'
+        ? 'BQR-TRX'
+        : gatewayProvider === 'BKASH_MFS'
         ? 'BKASH-TRX'
         : gatewayProvider === 'NAGAD_MFS'
         ? 'NAGAD-TRX'
         : 'SSL-VAL';
-    const gatewayTrxId = `${prefix}-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
+    const gatewayTrxIdGenerated = `${prefix}-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
     const ipnSignature = crypto
       .createHmac('sha256', process.env.JWT_SECRET || 'mu_ipn_secret')
-      .update(`${transactionReference}:${gatewayTrxId}:${payment.amountBdt}`)
+      .update(`${payment.transactionReference}:${gatewayTrxIdGenerated}:${payment.amountBdt}`)
       .digest('hex');
 
     const verifiedPayment = await prisma.$transaction(async (tx) => {
@@ -430,14 +482,22 @@ const verifyGatewayWebhook = async (req, res) => {
         where: { id: payment.id },
         data: {
           status: 'VERIFIED',
-          gatewayTransactionId: gatewayTrxId,
-          slipNumber: gatewayTrxId,
-          bankBranch: `${gatewayProvider.replace('_', ' ')} Instant Gateway (${payerAccount})`,
+          gatewayTransactionId: gatewayTrxIdGenerated,
+          slipNumber: gatewayTrxIdGenerated,
+          bankBranch:
+            gatewayProvider === 'BANGLA_QR'
+              ? `Bangla QR Interoperable Payment (${appScanned} / ${payerAccount})`
+              : `${gatewayProvider.replace('_', ' ')} Instant Gateway (${payerAccount})`,
           verifiedAt: new Date(),
-          verificationRemarks: `Auto-verified via SSLCommerz/MFS IPN Webhook (TrxID: ${gatewayTrxId})`,
+          verificationRemarks:
+            gatewayProvider === 'BANGLA_QR'
+              ? `Auto-verified via Bangla QR Interoperable Gateway (App: ${appScanned}, TrxID: ${gatewayTrxIdGenerated})`
+              : `Auto-verified via SSLCommerz/MFS IPN Webhook (TrxID: ${gatewayTrxIdGenerated})`,
           gatewayResponse: JSON.stringify({
             ipnStatus: 'VALIDATED',
-            gatewayTrxId,
+            gatewayTrxId: gatewayTrxIdGenerated,
+            gatewayProvider,
+            appScanned,
             payerAccount,
             ipnSignature,
             validatedAt: new Date().toISOString()
@@ -448,7 +508,7 @@ const verifyGatewayWebhook = async (req, res) => {
       await reconcileVerifiedPaymentInTx(tx, {
         payment: updated,
         studentProfile: payment.student,
-        remarks: `Instant IPN Webhook (${gatewayTrxId})`
+        remarks: `Instant IPN Webhook (${gatewayTrxIdGenerated})`
       });
 
       return updated;
@@ -460,8 +520,8 @@ const verifyGatewayWebhook = async (req, res) => {
       entityType: 'PAYMENT_TRANSACTION',
       entityId: payment.id,
       details: {
-        transactionReference,
-        gatewayTransactionId: gatewayTrxId,
+        transactionReference: payment.transactionReference,
+        gatewayTransactionId: gatewayTrxIdGenerated,
         gatewayProvider,
         amountBdt: payment.amountBdt,
         ipnSignature
