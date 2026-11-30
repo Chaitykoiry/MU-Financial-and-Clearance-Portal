@@ -42,6 +42,7 @@ export const financeApi = {
   getOverview: () => api.get('/finance/overview'),
   getMyInvoices: () => api.get('/finance/my-invoices'),
   getMyLedger: () => api.get('/finance/my-ledger'),
+  getAllSemestersHistory: (params) => api.get('/finance/all-semesters-history', { params }),
   getFeeCategories: () => api.get('/finance/fee-categories'),
   createFeeCategory: (data) => api.post('/finance/fee-categories', data)
 };

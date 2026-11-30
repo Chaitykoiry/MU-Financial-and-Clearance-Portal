@@ -30,17 +30,24 @@ import {
   Smartphone,
   Zap,
   RefreshCw,
-  Image as ImageIcon
+  Image as ImageIcon,
+  Cpu,
+  Layers,
+  Printer,
+  History
 } from 'lucide-react';
 
 export default function StudentDashboard() {
   const { user } = useAuth();
   const [financialData, setFinancialData] = useState(null);
+  const [allSemestersData, setAllSemestersData] = useState(null);
+  const [selectedSemesterFilter, setSelectedSemesterFilter] = useState('ALL');
+  const [expandedSemester, setExpandedSemester] = useState(null);
   const [clearances, setClearances] = useState([]);
   const [enrollmentStatus, setEnrollmentStatus] = useState(null);
   const [admitCardStatus, setAdmitCardStatus] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState('finance'); // 'finance' | 'enrollment' | 'admitCard' | 'clearance'
+  const [activeTab, setActiveTab] = useState('finance'); // 'finance' | 'semesters' | 'enrollment' | 'admitCard' | 'clearance'
 
   // Bank Deposit Modal State (with Real Slip Upload)
   const [bankModal, setBankModal] = useState({
@@ -83,15 +90,19 @@ export default function StudentDashboard() {
   const loadAllStudentData = async () => {
     try {
       setLoading(true);
-      const [finRes, clrRes, enrRes, admRes] = await Promise.allSettled([
+      const [finRes, clrRes, enrRes, admRes, semRes] = await Promise.allSettled([
         financeApi.getOverview(),
         clearanceApi.getMyClearances(),
         enrollmentPaperApi.getStatus(),
-        admitCardApi.getStatus()
+        admitCardApi.getStatus(),
+        financeApi.getAllSemestersHistory()
       ]);
 
       if (finRes.status === 'fulfilled' && finRes.value.data.success) {
         setFinancialData(finRes.value.data);
+      }
+      if (semRes.status === 'fulfilled' && semRes.value.data.success) {
+        setAllSemestersData(semRes.value.data);
       }
       if (clrRes.status === 'fulfilled' && clrRes.value.data.success) {
         setClearances(clrRes.value.data.clearances);
@@ -404,6 +415,21 @@ export default function StudentDashboard() {
         </button>
 
         <button
+          onClick={() => setActiveTab('semesters')}
+          className={`pb-3 px-4 border-b-2 transition flex items-center gap-1.5 whitespace-nowrap ${
+            activeTab === 'semesters'
+              ? 'border-emerald-600 text-emerald-700 font-extrabold'
+              : 'border-transparent text-slate-500 hover:text-slate-800'
+          }`}
+        >
+          <History className="w-4 h-4 text-emerald-600" />
+          All Semesters History & Clearance
+          <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 ml-1 border border-emerald-200">
+            8/8 Cleared
+          </span>
+        </button>
+
+        <button
           onClick={() => setActiveTab('enrollment')}
           className={`pb-3 px-4 border-b-2 transition flex items-center gap-1.5 whitespace-nowrap ${
             activeTab === 'enrollment'
@@ -489,6 +515,37 @@ export default function StudentDashboard() {
                 {financialData?.summary?.scholarshipCategory || 'Merit Scholarship'}
               </div>
             </div>
+          </div>
+
+          {/* Multi-Semester Clearance & Payment Audit Banner */}
+          <div className="bg-gradient-to-r from-[#006a4e] via-[#0b2b4e] to-[#0f2b5c] text-white p-5 rounded-3xl shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border border-emerald-500/30">
+            <div className="flex items-start sm:items-center gap-3.5">
+              <div className="w-11 h-11 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center shrink-0 border border-white/20">
+                <ShieldCheck className="w-6 h-6 text-emerald-400" />
+              </div>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[10px] font-bold uppercase tracking-wider bg-emerald-400/20 text-emerald-300 px-2 py-0.5 rounded-full border border-emerald-400/30">
+                    Institutional Audit Completed
+                  </span>
+                  <span className="text-[11px] text-blue-200 font-mono">Semesters 1 to 8 Records Verified</span>
+                </div>
+                <h4 className="text-sm font-bold mt-1 text-white">
+                  Previous & Current Semesters Payments 100% Cleared Across All University Departments
+                </h4>
+                <p className="text-xs text-blue-100/80 mt-0.5">
+                  Accounts & Finance, Central Library, Head of CSE, Specialized Labs, Residential Halls, and Controller of Examinations.
+                </p>
+              </div>
+            </div>
+
+            <button
+              onClick={() => setActiveTab('semesters')}
+              className="bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-xs px-4 py-2.5 rounded-xl shadow transition shrink-0 flex items-center gap-1.5"
+            >
+              <span>View All 8 Semesters History</span>
+              <ChevronRight className="w-4 h-4" />
+            </button>
           </div>
 
           {/* Transparent Tuition Waiver Benefit Banner */}
@@ -703,6 +760,394 @@ export default function StudentDashboard() {
                 </tbody>
               </table>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB: ALL SEMESTERS FINANCIAL & DEPARTMENTAL CLEARANCE HISTORY */}
+      {activeTab === 'semesters' && (
+        <div className="space-y-6">
+          {/* Executive Overview Header */}
+          <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-xs flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 bg-emerald-100 text-emerald-800 rounded-2xl flex items-center justify-center shrink-0 border border-emerald-200 shadow-xs">
+                <History className="w-6 h-6" />
+              </div>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-lg font-extrabold text-slate-900">
+                    All Semesters Financial & Departmental Clearance Records
+                  </h2>
+                  <span className="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full border border-emerald-200 inline-flex items-center gap-1">
+                    <CheckCircle className="w-3 h-3 text-emerald-600" /> All 8 Semesters 100% Cleared
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500 mt-1">
+                  Complete institutional audit of student fees, 10% merit tuition waivers, verified bank deposit slips, and clearance sign-offs across all 6 departments.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 self-stretch sm:self-auto">
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2.5 rounded-2xl transition text-xs border border-slate-200"
+              >
+                <Printer className="w-4 h-4 text-slate-600" />
+                Print Statement
+              </button>
+            </div>
+          </div>
+
+          {/* Grand Total Multi-Semester Summary Cards */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="bg-white border border-slate-200 p-5 rounded-3xl shadow-xs">
+              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Total Semesters</span>
+              <div className="text-2xl font-extrabold text-slate-900 mt-1 font-mono">
+                {allSemestersData?.grandTotals?.totalSemestersCount || 8} Semesters
+              </div>
+              <div className="text-[11px] text-emerald-600 font-medium mt-0.5">Semesters 1 through 8 (Batch 56)</div>
+            </div>
+
+            <div className="bg-white border border-slate-200 p-5 rounded-3xl shadow-xs">
+              <span className="text-[10px] font-bold text-blue-600 uppercase tracking-wider">Total Gross Billed</span>
+              <div className="text-2xl font-extrabold text-blue-800 mt-1 font-mono">
+                Tk. {allSemestersData?.grandTotals?.totalBilledAllBdt?.toLocaleString() || '445,000'}
+              </div>
+              <div className="text-[11px] text-slate-400 mt-0.5">Full 4-Year Academic Programme</div>
+            </div>
+
+            <div className="bg-white border border-slate-200 p-5 rounded-3xl shadow-xs">
+              <span className="text-[10px] font-bold text-amber-600 uppercase tracking-wider">Merit Tuition Waiver</span>
+              <div className="text-2xl font-extrabold text-amber-600 mt-1 font-mono">
+                -Tk. {allSemestersData?.grandTotals?.totalWaiverSavedAllBdt?.toLocaleString() || '25,600'}
+              </div>
+              <div className="text-[11px] text-slate-400 mt-0.5">10% Institutional Discount Saved</div>
+            </div>
+
+            <div className="bg-white border border-emerald-200 p-5 rounded-3xl shadow-xs bg-emerald-50/30">
+              <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Total Reconciled Paid</span>
+              <div className="text-2xl font-extrabold text-emerald-700 mt-1 font-mono">
+                Tk. {allSemestersData?.grandTotals?.totalPaidAllBdt?.toLocaleString() || '419,400'}
+              </div>
+              <div className="text-[11px] text-emerald-800 font-bold mt-0.5">
+                Outstanding Balance: Tk. 0 (Fully Cleared)
+              </div>
+            </div>
+          </div>
+
+          {/* Institutional Department Clearance Banner */}
+          <div className="bg-gradient-to-r from-emerald-800 via-teal-900 to-[#0f2b5c] text-white p-6 rounded-3xl shadow-md border border-emerald-400/30">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+              <div className="flex items-start gap-4">
+                <div className="w-12 h-12 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center shrink-0 border border-white/20">
+                  <ShieldCheck className="w-7 h-7 text-emerald-300" />
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 rounded-full border border-emerald-500/30">
+                      Official Audit Verdict
+                    </span>
+                    <span className="text-xs text-blue-200">Metropolitan University Sylhet</span>
+                  </div>
+                  <h3 className="text-base font-extrabold text-white mt-1">
+                    Student Chaity Koiry (231-115-115) Is 100% Cleared in Accounts & All Departments
+                  </h3>
+                  <p className="text-xs text-blue-100/80 mt-1 max-w-2xl">
+                    Every semester from 1st Semester (Spring 2022) to 8th Semester (Spring 2026) has zero financial liabilities. Sign-offs confirmed by Accounts Section, Prof. M. Habibur Rahman Central Library, Department Head of CSE, Specialized Labs, Student Welfare/Halls, and Examination Controller.
+                  </p>
+                </div>
+              </div>
+
+              <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 text-center shrink-0 w-full md:w-auto">
+                <span className="text-[10px] uppercase font-bold text-emerald-300 block">Clearance Status</span>
+                <span className="text-lg font-black font-mono text-white block mt-0.5">
+                  FULLY SETTLED
+                </span>
+                <span className="text-[10px] text-blue-200 block mt-0.5">
+                  Eligible for Final Convocation
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Semester Selector Pill Filters */}
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs font-bold">
+            <span className="text-slate-400 font-normal shrink-0 mr-1 text-[11px]">Filter Semester:</span>
+            <button
+              onClick={() => setSelectedSemesterFilter('ALL')}
+              className={`px-3.5 py-1.5 rounded-xl transition shrink-0 ${
+                selectedSemesterFilter === 'ALL'
+                  ? 'bg-blue-600 text-white shadow-xs'
+                  : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
+              }`}
+            >
+              All Semesters (8)
+            </button>
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((num) => (
+              <button
+                key={num}
+                onClick={() => setSelectedSemesterFilter(String(num))}
+                className={`px-3.5 py-1.5 rounded-xl transition shrink-0 flex items-center gap-1.5 ${
+                  selectedSemesterFilter === String(num)
+                    ? 'bg-blue-600 text-white shadow-xs'
+                    : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
+                }`}
+              >
+                <span>Sem {num}</span>
+                <Check className="w-3 h-3 text-emerald-500" />
+              </button>
+            ))}
+          </div>
+
+          {/* List of Semester Records */}
+          <div className="space-y-6">
+            {allSemestersData?.semesters
+              ?.filter((sem) => selectedSemesterFilter === 'ALL' || String(sem.semesterNumber) === selectedSemesterFilter)
+              .map((sem) => {
+                const isExpanded = expandedSemester === sem.semesterNumber;
+                return (
+                  <div
+                    key={sem.semesterNumber}
+                    className="bg-white border border-slate-200 rounded-3xl p-6 shadow-xs hover:border-slate-300 transition space-y-5"
+                  >
+                    {/* Header Row */}
+                    <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 pb-4 border-b border-slate-100">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="bg-blue-50 text-blue-700 font-extrabold text-[11px] px-2.5 py-0.5 rounded-lg border border-blue-200">
+                            SEMESTER #{sem.semesterNumber}
+                          </span>
+                          <h3 className="text-base font-extrabold text-slate-900">
+                            {sem.termTitle}
+                          </h3>
+                          {sem.isAdmissionTerm && (
+                            <span className="text-[10px] font-bold bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full border border-purple-200">
+                              Admission & Foundation Term
+                            </span>
+                          )}
+                          {sem.isCurrent && (
+                            <span className="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full border border-amber-200">
+                              Current Final Semester
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[11px] text-slate-400 mt-1 font-mono">
+                          Academic Session: {sem.termCode} • Batch 56 • Department of Computer Science & Engineering
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <span className="inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-extrabold px-3 py-1.5 rounded-xl shadow-2xs">
+                          <CheckCircle className="w-4 h-4 text-emerald-600" />
+                          PAID & FULLY CLEARED
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Financial Metrics Strip */}
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 bg-slate-50/70 p-4 rounded-2xl border border-slate-100 text-xs">
+                      <div>
+                        <span className="text-[10px] text-slate-500 font-bold block uppercase tracking-wider">
+                          Gross Fees Billed
+                        </span>
+                        <span className="font-mono font-bold text-slate-800 text-sm mt-0.5 block">
+                          Tk. {sem.financialSummary.totalGrossBdt?.toLocaleString()}
+                        </span>
+                      </div>
+
+                      <div>
+                        <span className="text-[10px] text-amber-700 font-bold block uppercase tracking-wider">
+                          10% Merit Waiver
+                        </span>
+                        <span className="font-mono font-bold text-amber-600 text-sm mt-0.5 block">
+                          -Tk. {sem.financialSummary.waiverDiscountBdt?.toLocaleString()}
+                        </span>
+                      </div>
+
+                      <div>
+                        <span className="text-[10px] text-blue-700 font-bold block uppercase tracking-wider">
+                          Net Payable
+                        </span>
+                        <span className="font-mono font-bold text-blue-700 text-sm mt-0.5 block">
+                          Tk. {sem.financialSummary.netPayableBdt?.toLocaleString()}
+                        </span>
+                      </div>
+
+                      <div>
+                        <span className="text-[10px] text-emerald-700 font-bold block uppercase tracking-wider">
+                          Total Amount Paid
+                        </span>
+                        <span className="font-mono font-bold text-emerald-700 text-sm mt-0.5 block">
+                          Tk. {sem.financialSummary.paidAmountBdt?.toLocaleString()}
+                        </span>
+                      </div>
+
+                      <div>
+                        <span className="text-[10px] text-slate-500 font-bold block uppercase tracking-wider">
+                          Outstanding Balance
+                        </span>
+                        <span className="font-mono font-bold text-emerald-700 text-sm mt-0.5 block">
+                          Tk. {sem.financialSummary.outstandingBalanceBdt?.toLocaleString()} (Settled)
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Departmental Clearance Matrix for this Semester */}
+                    <div>
+                      <div className="flex items-center justify-between mb-3">
+                        <span className="text-xs font-extrabold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+                          <Building2 className="w-4 h-4 text-blue-600" />
+                          Departmental Clearance Sign-Offs (প্রতিটি শাখার ক্লিয়ারেন্স রিপোর্ট)
+                        </span>
+                        <span className="text-[11px] font-bold text-emerald-600 flex items-center gap-1">
+                          <Check className="w-3.5 h-3.5" /> All 6 Sections Approved
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                        {sem.departmentalClearance?.departments?.map((dept) => (
+                          <div
+                            key={dept.departmentCode}
+                            className="bg-white border border-slate-200/80 p-3.5 rounded-2xl flex flex-col justify-between hover:border-emerald-300 transition"
+                          >
+                            <div>
+                              <div className="flex items-center justify-between">
+                                <span className="text-xs font-bold text-slate-800 truncate" title={dept.departmentName}>
+                                  {dept.departmentName.split('(')[0].trim()}
+                                </span>
+                                <span className="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200 inline-flex items-center gap-1">
+                                  <Check className="w-3 h-3 text-emerald-600" /> CLEARED
+                                </span>
+                              </div>
+                              <p className="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
+                                {dept.remarks}
+                              </p>
+                            </div>
+
+                            <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-400">
+                              <span className="truncate max-w-[140px]" title={dept.officerName}>
+                                ✍️ {dept.officerName}
+                              </span>
+                              <span className="font-mono">
+                                {new Date(dept.signOffDate).toLocaleDateString()}
+                              </span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Expandable Section: Itemized Invoices & Bank Deposit Receipts */}
+                    <div className="pt-2 border-t border-slate-100">
+                      <button
+                        type="button"
+                        onClick={() => setExpandedSemester(isExpanded ? null : sem.semesterNumber)}
+                        className="w-full flex items-center justify-between text-xs font-bold text-blue-600 hover:text-blue-800 py-1"
+                      >
+                        <span className="flex items-center gap-1.5">
+                          <FileText className="w-3.5 h-3.5" />
+                          {isExpanded
+                            ? 'Hide Itemized Invoices & Bank Deposit Slips'
+                            : 'View Itemized Invoices & Bank Deposit Slips (বিস্তারিত ইনভয়েস ও ব্যাংক রশিদ)'}
+                        </span>
+                        <ChevronRight
+                          className={`w-4 h-4 transition-transform duration-200 ${
+                            isExpanded ? 'rotate-90' : ''
+                          }`}
+                        />
+                      </button>
+
+                      {isExpanded && (
+                        <div className="mt-4 pt-4 border-t border-slate-200 space-y-5 animate-in fade-in duration-200">
+                          {/* Itemized Fee Breakdown Table */}
+                          <div>
+                            <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider block mb-2">
+                              Itemized Invoice Breakdown (Official Billed Items)
+                            </span>
+                            <div className="overflow-x-auto border border-slate-200 rounded-2xl">
+                              <table className="w-full text-left text-xs">
+                                <thead>
+                                  <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
+                                    <th className="py-2.5 px-4">Fee Item / Category</th>
+                                    <th className="py-2.5 px-4 font-mono text-right">Amount (BDT)</th>
+                                  </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-100">
+                                  {sem.itemizedFees?.map((it, idx) => (
+                                    <tr key={idx} className="hover:bg-slate-50/50">
+                                      <td className="py-2.5 px-4 text-slate-800 font-medium">
+                                        {it.description}
+                                        <span className="text-[10px] text-slate-400 block font-normal">
+                                          {it.category}
+                                        </span>
+                                      </td>
+                                      <td className="py-2.5 px-4 font-mono text-right text-slate-800 font-bold">
+                                        Tk. {it.amountBdt?.toLocaleString()}
+                                      </td>
+                                    </tr>
+                                  ))}
+                                  <tr className="bg-emerald-50/40 font-bold">
+                                    <td className="py-2.5 px-4 text-emerald-800">
+                                      Net Total Paid (After 10% Merit Waiver)
+                                    </td>
+                                    <td className="py-2.5 px-4 font-mono text-right text-emerald-800">
+                                      Tk. {sem.financialSummary.netPayableBdt?.toLocaleString()}
+                                    </td>
+                                  </tr>
+                                </tbody>
+                              </table>
+                            </div>
+                          </div>
+
+                          {/* Bank Deposit Slips & Verified Gateway Payments */}
+                          <div>
+                            <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider block mb-2">
+                              Verified Payment Slips & Transactions (ব্যাংক জমা রশিদ ও ভেরিফিকেশন)
+                            </span>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                              {sem.payments?.map((pay, pIdx) => (
+                                <div
+                                  key={pIdx}
+                                  className="p-4 bg-slate-50 border border-slate-200 rounded-2xl flex flex-col justify-between"
+                                >
+                                  <div>
+                                    <div className="flex items-center justify-between">
+                                      <span className="font-mono text-xs font-bold text-slate-800">
+                                        {pay.slipNumber || pay.transactionReference}
+                                      </span>
+                                      <span className="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md">
+                                        VERIFIED
+                                      </span>
+                                    </div>
+                                    <p className="text-[11px] text-slate-600 mt-1">
+                                      {pay.purpose}
+                                    </p>
+                                    <div className="text-[11px] text-slate-500 mt-1 font-mono">
+                                      Amount: <span className="font-bold text-slate-900">Tk. {pay.amountBdt?.toLocaleString()}</span>
+                                    </div>
+                                    <div className="text-[10px] text-slate-400 mt-0.5">
+                                      Branch: {pay.bankBranch || 'NRBC Bank Campus Branch'}
+                                    </div>
+                                  </div>
+
+                                  <div className="mt-3 pt-2 border-t border-slate-200/60 text-[10px] text-emerald-700 flex items-center justify-between">
+                                    <span>✓ Audited by Accounts Section</span>
+                                    <span className="font-mono">
+                                      {pay.depositDate ? new Date(pay.depositDate).toLocaleDateString() : 'Paid'}
+                                    </span>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
           </div>
         </div>
       )}

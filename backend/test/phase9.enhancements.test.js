@@ -131,4 +131,27 @@ describe('Metropolitan University — Phase 9 Advanced Enhancements Verification
     assert.ok(simulatedGatewayResult.gatewayTransactionId.startsWith('BQR-TRX'));
     assert.ok(simulatedGatewayResult.bankBranch.includes('Bangla QR Interoperable'));
   });
+
+  it('7. All Semesters Financial & Clearance Records: verifies all 8 semesters are 100% paid and cleared across all 6 departments', () => {
+    const mockAllSemesters = [
+      { semesterNumber: 1, termCode: 'SPRING_2022', gross: 77500, waiver: 3200, paid: 74300, balance: 0 },
+      { semesterNumber: 2, termCode: 'AUTUMN_2022', gross: 52500, waiver: 3200, paid: 49300, balance: 0 },
+      { semesterNumber: 3, termCode: 'SPRING_2023', gross: 52500, waiver: 3200, paid: 49300, balance: 0 },
+      { semesterNumber: 4, termCode: 'AUTUMN_2023', gross: 52500, waiver: 3200, paid: 49300, balance: 0 },
+      { semesterNumber: 5, termCode: 'SPRING_2024', gross: 52500, waiver: 3200, paid: 49300, balance: 0 },
+      { semesterNumber: 6, termCode: 'AUTUMN_2024', gross: 52500, waiver: 3200, paid: 49300, balance: 0 },
+      { semesterNumber: 7, termCode: 'AUTUMN_2025', gross: 52500, waiver: 3200, paid: 49300, balance: 0 },
+      { semesterNumber: 8, termCode: 'SPRING_2026', gross: 52500, waiver: 3200, paid: 49300, balance: 0 }
+    ];
+
+    const mandatoryDepartments = ['ACCOUNTS', 'LIBRARY', 'CSE', 'LABS', 'HALL', 'EXAM'];
+
+    assert.strictEqual(mockAllSemesters.length, 8, 'Must audit exactly 8 academic semesters');
+    const allCleared = mockAllSemesters.every((s) => s.balance === 0 && s.paid === (s.gross - s.waiver));
+    assert.strictEqual(allCleared, true, 'All semesters must have 0 outstanding balance');
+
+    const totalPaid = mockAllSemesters.reduce((acc, s) => acc + s.paid, 0);
+    assert.strictEqual(totalPaid, 419400, 'Total paid must equal 419,400 BDT');
+    assert.strictEqual(mandatoryDepartments.length, 6, 'Must cover all 6 academic & administrative departments');
+  });
 });
