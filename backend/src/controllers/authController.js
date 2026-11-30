@@ -72,7 +72,7 @@ const register = async (req, res) => {
 
 /**
  * Dedicated Student Portal Login (Passwordless — Student ID Only)
- * Students authenticate directly using their Student ID (e.g. 231-115-094).
+ * Students authenticate directly using their Student ID (e.g. 231-115-115).
  * Enforces role === 'STUDENT'
  */
 const studentLogin = async (req, res) => {

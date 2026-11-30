@@ -83,8 +83,8 @@ describe('Metropolitan University CPCS — Core Business Logic Tests', () => {
         certificateNumber: 'MU-CERT-CONV-2026-TEST',
         issueDate: new Date(),
         student: {
-          fullName: 'Choyon Dhor',
-          studentIdNumber: '231-115-094',
+          fullName: 'Chaity Koiry',
+          studentIdNumber: '231-115-115',
           programme: { title: 'B.Sc. in Computer Science & Engineering' }
         },
         verificationToken: {

@@ -82,11 +82,11 @@ export default function StudentLoginPage() {
           <div className="grid grid-cols-2 gap-2 text-xs">
             <button
               type="button"
-              onClick={() => handleQuickDemoLogin('231-115-094')}
+              onClick={() => handleQuickDemoLogin('231-115-115')}
               className="p-2.5 bg-slate-900/80 hover:bg-blue-900/40 border border-slate-700 hover:border-blue-400 rounded-xl text-left transition"
             >
-              <div className="font-bold text-white">Choyon Dhor</div>
-              <div className="text-[10px] text-emerald-400 font-mono mt-0.5">ID: 231-115-094</div>
+              <div className="font-bold text-white">Chaity Koiry</div>
+              <div className="text-[10px] text-emerald-400 font-mono mt-0.5">ID: 231-115-115</div>
               <div className="text-[9px] text-slate-400">All Fees Paid • Cleared</div>
             </button>
 
@@ -120,14 +120,14 @@ export default function StudentLoginPage() {
               <input
                 type="text"
                 required
-                placeholder="e.g. 231-115-094"
+                placeholder="e.g. 231-115-115"
                 value={studentId}
                 onChange={(e) => setStudentId(e.target.value)}
                 className="w-full pl-10 pr-4 py-3 bg-slate-950/80 border border-slate-700 focus:border-amber-400 focus:ring-1 focus:ring-amber-400 rounded-xl text-sm font-mono font-bold text-white placeholder-slate-500 outline-none"
               />
             </div>
             <p className="text-[11px] text-slate-400 mt-1.5">
-              Simply enter your official Student ID (Batch-Intake-Roll, e.g. <span className="font-mono text-amber-300">231-115-094</span>) to access your portal immediately.
+              Simply enter your official Student ID (Batch-Intake-Roll, e.g. <span className="font-mono text-amber-300">231-115-115</span>) to access your portal immediately.
             </p>
           </div>
 

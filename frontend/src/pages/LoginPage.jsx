@@ -65,11 +65,11 @@ export default function LoginPage() {
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
             <button
               type="button"
-              onClick={() => setDemoUser('231-115-094', '')}
+              onClick={() => setDemoUser('231-115-115', '')}
               className="p-2 bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 rounded-xl text-left font-medium text-slate-800 transition"
             >
-              🎓 <span className="font-bold">Choyon Dhor</span>
-              <div className="text-[10px] text-emerald-600 font-mono mt-0.5">ID: 231-115-094 (No PW)</div>
+              🎓 <span className="font-bold">Chaity Koiry</span>
+              <div className="text-[10px] text-emerald-600 font-mono mt-0.5">ID: 231-115-115 (No PW)</div>
             </button>
 
             <button
@@ -139,7 +139,7 @@ export default function LoginPage() {
                 required
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
-                placeholder="e.g. 231-115-094 or choyon@metrouni.edu.bd"
+                placeholder="e.g. 231-115-115 or chaity@metrouni.edu.bd"
                 className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0f2b5c] transition"
               />
             </div>

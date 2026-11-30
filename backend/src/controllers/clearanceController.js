@@ -450,7 +450,7 @@ function formatApplicationForClient(app) {
     student: {
       id: student?.id,
       fullName: user?.fullName || student?.fullName || 'Student',
-      matricOrStaffId: student?.studentIdNumber || user?.matricOrStaffId || '231-115-094',
+      matricOrStaffId: student?.studentIdNumber || user?.matricOrStaffId || '231-115-115',
       email: user?.email,
       programme: student?.programme?.title || 'B.Sc. in Computer Science & Engineering'
     },

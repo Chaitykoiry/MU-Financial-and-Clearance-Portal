@@ -318,15 +318,18 @@ async function main() {
   console.log('✓ Seeded Administrative Officers (Super Admin, Accounts, Library, Head of CSE).');
 
   // 9. Seed Demo Students
-  // Student 1: Choyon Dhor (Batch 56, CSE, 231-115-094) - Fully Cleared & Eligible
+  // Student 1: Chaity Koiry (Batch 56, CSE, 231-115-115) - Fully Cleared & Eligible
   const studentUser1 = await prisma.user.upsert({
-    where: { email: 'choyon@metrouni.edu.bd' },
-    update: {},
+    where: { email: 'chaity@metrouni.edu.bd' },
+    update: {
+      fullName: 'Chaity Koiry',
+      matricOrStaffId: '231-115-115'
+    },
     create: {
-      email: 'choyon@metrouni.edu.bd',
+      email: 'chaity@metrouni.edu.bd',
       passwordHash: studentPass,
-      fullName: 'Choyon Dhor',
-      matricOrStaffId: '231-115-094',
+      fullName: 'Chaity Koiry',
+      matricOrStaffId: '231-115-115',
       role: 'STUDENT',
       departmentId: departments['CSE'].id,
       phoneNumber: '01712345678'
@@ -335,10 +338,12 @@ async function main() {
 
   const studentProfile1 = await prisma.studentProfile.upsert({
     where: { userId: studentUser1.id },
-    update: {},
+    update: {
+      studentIdNumber: '231-115-115'
+    },
     create: {
       userId: studentUser1.id,
-      studentIdNumber: '231-115-094',
+      studentIdNumber: '231-115-115',
       programmeId: programmes['BSC_CSE'].id,
       batchNumber: 56,
       intake: 'Spring 2022',
@@ -346,7 +351,7 @@ async function main() {
       currentSemester: 8,
       academicStatus: 'ACTIVE',
       cgpa: 3.82,
-      guardianName: 'Manojit Dhor',
+      guardianName: 'Manojit Koiry',
       guardianPhone: '01799887766',
       address: 'Bateshwar, Sylhet',
       tuitionWaiverPercentage: 10.0, // 10% merit waiver
@@ -354,7 +359,7 @@ async function main() {
     }
   });
 
-  // Choyon's Semester Registration (Paid)
+  // Chaity's Semester Registration (Paid)
   await prisma.semesterRegistration.upsert({
     where: { studentId_academicTermId: { studentId: studentProfile1.id, academicTermId: spring2026.id } },
     update: {},
@@ -368,7 +373,7 @@ async function main() {
     }
   });
 
-  // Choyon's Course Enrollment Document (Available)
+  // Chaity's Course Enrollment Document (Available)
   await prisma.courseEnrollmentDocument.upsert({
     where: { documentNumber: 'MU-CEP-2026-0094' },
     update: {},
@@ -381,18 +386,21 @@ async function main() {
     }
   });
 
-  // Choyon's Examination Admit Card (Issued)
+  // Chaity's Examination Admit Card (Issued)
   await prisma.admitCard.upsert({
     where: { admitCardNumber: 'MU-ADM-2026-98124' },
-    update: {},
+    update: {
+      examRollNumber: '231-115-115',
+      qrToken: 'mu_admit_tok_98124_chaity'
+    },
     create: {
       admitCardNumber: 'MU-ADM-2026-98124',
       studentId: studentProfile1.id,
       examinationSessionId: springExamSession.id,
-      examRollNumber: '231-115-094',
+      examRollNumber: '231-115-115',
       financialClearanceVerified: true,
       isPublished: true,
-      qrToken: 'mu_admit_tok_98124_choyon'
+      qrToken: 'mu_admit_tok_98124_chaity'
     }
   });
 
@@ -507,15 +515,15 @@ async function main() {
     });
   }
 
-  console.log('✓ Seeded Demo Students (Choyon Dhor & Clara Oswald) with Tuition Waivers & Invoices.');
+  console.log('✓ Seeded Demo Students (Chaity Koiry & Clara Oswald) with Tuition Waivers & Invoices.');
   console.log('================================================================');
   console.log('Metropolitan University Portal Credentials:');
   console.log('Super Admin:          admin@metrouni.edu.bd      / admin123');
   console.log('Accounts Officer:     accounts@metrouni.edu.bd   / officer123');
   console.log('Library Officer:      library@metrouni.edu.bd    / officer123');
   console.log('Head of CSE:          head.cse@metrouni.edu.bd   / officer123');
-  console.log('Student (Cleared):    231-115-094 (choyon@metrouni.edu.bd) / student123');
-  console.log('Student (20% Waiver): 231-115-042 (clara@metrouni.edu.bd)  / student123');
+  console.log('Student (Cleared):    231-115-115 (chaity@metrouni.edu.bd) / Direct Student ID Login');
+  console.log('Student (20% Waiver): 231-115-042 (clara@metrouni.edu.bd)  / Direct Student ID Login');
   console.log('================================================================');
 }
 

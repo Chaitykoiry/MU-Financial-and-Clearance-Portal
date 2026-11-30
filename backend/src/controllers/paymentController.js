@@ -181,7 +181,7 @@ const processPayment = async (req, res) => {
       studentProfile = await prisma.studentProfile.create({
         data: {
           userId,
-          studentIdNumber: req.user.matricOrStaffId || `231-115-094`,
+          studentIdNumber: req.user.matricOrStaffId || `231-115-115`,
           programmeId: defaultProg.id,
           batchNumber: 56,
           currentSemester: 8,

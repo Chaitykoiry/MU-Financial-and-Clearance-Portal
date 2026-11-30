@@ -8,9 +8,9 @@ describe('Metropolitan University CPCS — Phase 8 Full Lifecycle Integration Jo
   it('Complete E2E Journey: Tuition Billing -> Bank Deposit -> Accounts Audit -> Clearance Pipeline -> Flagging -> Resubmission -> Auto-Certification -> Public Verification', async () => {
     console.log('\n--- Step 1: Student Enrols & Term Invoice is Generated ---');
     const student = {
-      id: 'stu-choyon-094',
-      name: 'Choyon Dhor',
-      studentId: '231-115-094',
+      id: 'stu-chaity-115',
+      name: 'Chaity Koiry',
+      studentId: '231-115-115',
       programme: 'B.Sc. in Computer Science & Engineering',
       batch: 56
     };
@@ -151,7 +151,7 @@ describe('Metropolitan University CPCS — Phase 8 Full Lifecycle Integration Jo
     };
 
     assert.strictEqual(lookupResult.valid, true);
-    assert.strictEqual(lookupResult.studentId, '231-115-094');
+    assert.strictEqual(lookupResult.studentId, '231-115-115');
     console.log(`✓ Public QR verification verified authenticity: ${lookupResult.studentName} is ${lookupResult.status}!`);
     console.log('================================================================');
   });

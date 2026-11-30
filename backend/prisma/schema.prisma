@@ -99,7 +99,7 @@ model User {
   email           String         @unique
   passwordHash    String
   fullName        String
-  matricOrStaffId String         @unique // e.g., "231-115-094" or "STAFF-ACC-01"
+  matricOrStaffId String         @unique // e.g., "231-115-115" or "STAFF-ACC-01"
   role            Role           @default(STUDENT)
   departmentId    String?
   department      Department?    @relation("UserDepartment", fields: [departmentId], references: [id])
@@ -174,7 +174,7 @@ model StudentProfile {
   id                      String         @id @default(uuid())
   userId                  String         @unique
   user                    User           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  studentIdNumber         String         @unique // e.g. "231-115-094"
+  studentIdNumber         String         @unique // e.g. "231-115-115"
   programmeId             String
   programme               Programme      @relation(fields: [programmeId], references: [id])
   batchNumber             Int            // e.g. 56
@@ -480,7 +480,7 @@ model AdmitCard {
   student                     StudentProfile     @relation(fields: [studentId], references: [id], onDelete: Cascade)
   examinationSessionId        String
   examinationSession          ExaminationSession @relation(fields: [examinationSessionId], references: [id])
-  examRollNumber              String             // e.g. "231-115-094"
+  examRollNumber              String             // e.g. "231-115-115"
   financialClearanceVerified  Boolean            @default(true)
   isPublished                 Boolean            @default(true)
   isRevoked                   Boolean            @default(false)

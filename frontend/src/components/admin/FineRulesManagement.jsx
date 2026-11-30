@@ -201,7 +201,7 @@ export default function FineRulesManagement() {
         <div className="flex flex-col sm:flex-row gap-3">
           <input
             type="text"
-            placeholder="Enter Student ID (e.g. 231-115-042 or 231-115-094)"
+            placeholder="Enter Student ID (e.g. 231-115-042 or 231-115-115)"
             value={lookupId}
             onChange={(e) => setLookupId(e.target.value)}
             className="flex-1 px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs text-slate-800"

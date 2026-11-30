@@ -631,7 +631,7 @@ const downloadReceipt = async (req, res) => {
     const studentUser = payment.student?.user;
     doc.fillColor('#0f172a').font('Helvetica');
     doc.text(studentUser?.fullName || 'Student', 170, 138);
-    doc.text(payment.student?.studentIdNumber || '231-115-094', 170, 158, { font: 'Helvetica-Bold' });
+    doc.text(payment.student?.studentIdNumber || '231-115-115', 170, 158, { font: 'Helvetica-Bold' });
     doc.text(payment.student?.programme?.title || 'B.Sc. in Computer Science & Engineering', 170, 178);
     doc.text(payment.purpose, 170, 198);
     doc.text(payment.bankBranch || 'NRBC Bank Campus Branch, Bateshwar', 170, 218);

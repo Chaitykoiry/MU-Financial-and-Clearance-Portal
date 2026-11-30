@@ -4,10 +4,10 @@ const { generateSimulatedBankSlipDataUrl } = require('../src/controllers/payment
 
 describe('Metropolitan University — Phase 9 Advanced Enhancements Verification', () => {
   it('1. Passwordless Student Login: authenticates student directly by Student ID without password', () => {
-    const mockStudentInput = { studentId: '231-115-094', password: '' };
+    const mockStudentInput = { studentId: '231-115-115', password: '' };
     const matchedStudent = {
-      id: 'usr-choyon',
-      matricOrStaffId: '231-115-094',
+      id: 'usr-chaity',
+      matricOrStaffId: '231-115-115',
       role: 'STUDENT',
       isActive: true
     };
@@ -24,8 +24,8 @@ describe('Metropolitan University — Phase 9 Advanced Enhancements Verification
   it('2. Real Deposit Slip Viewer: generates valid SVG/Data-URL bank slip voucher for side-by-side inspection', () => {
     const slipUrl = generateSimulatedBankSlipDataUrl({
       slipNumber: 'NRBC-SLIP-99881',
-      studentName: 'Choyon Dhor',
-      studentId: '231-115-094',
+      studentName: 'Chaity Koiry',
+      studentId: '231-115-115',
       amount: 6400,
       purpose: 'Spring 2026 — 2nd Tuition Installment',
       bankBranch: 'NRBC Bank Bateshwar Campus Branch',
@@ -35,7 +35,7 @@ describe('Metropolitan University — Phase 9 Advanced Enhancements Verification
     assert.ok(slipUrl.startsWith('data:image/svg+xml;base64,'), 'Must produce valid base64 SVG data URL');
     const decodedSvg = Buffer.from(slipUrl.replace('data:image/svg+xml;base64,', ''), 'base64').toString('utf8');
     assert.ok(decodedSvg.includes('NRBC-SLIP-99881'));
-    assert.ok(decodedSvg.includes('231-115-094'));
+    assert.ok(decodedSvg.includes('231-115-115'));
   });
 
   it('3. SSLCommerz / bKash / Nagad Webhook IPN: auto-verifies payment and reconciles installment + ledger', () => {
@@ -106,7 +106,7 @@ describe('Metropolitan University — Phase 9 Advanced Enhancements Verification
       amount: 6400,
       currency: 'BDT',
       purpose: 'Spring Term 2026 — 2nd Tuition Installment',
-      studentId: '231-115-094',
+      studentId: '231-115-115',
       txRef: 'MU-GW-2026-BQR01'
     };
 
